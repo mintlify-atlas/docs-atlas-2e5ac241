@@ -1,0 +1,192 @@
+{
+  "projectType": "frontend",
+  "projectName": "Wazuh Dashboard Plugins",
+  "projectDescription": "OpenSearch Dashboards plugins for security monitoring, threat detection, compliance management, and endpoint visibility.",
+  "theme": "aspen",
+  "primaryColor": "#04abe4",
+  "lightColor": "#62cae7",
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart",
+              "compatibility"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/plugins",
+              "concepts/security-modules",
+              "concepts/data-sources"
+            ]
+          },
+          {
+            "group": "Security Modules",
+            "pages": [
+              "modules/threat-hunting",
+              "modules/file-integrity-monitoring",
+              "modules/malware-detection",
+              "modules/vulnerability-detection",
+              "modules/system-auditing",
+              "modules/configuration-assessment"
+            ]
+          },
+          {
+            "group": "Compliance",
+            "pages": [
+              "compliance/overview",
+              "compliance/pci-dss",
+              "compliance/gdpr",
+              "compliance/hipaa",
+              "compliance/nist-800-53",
+              "compliance/tsc"
+            ]
+          },
+          {
+            "group": "Cloud Integrations",
+            "pages": [
+              "cloud/overview",
+              "cloud/amazon-web-services",
+              "cloud/google-cloud",
+              "cloud/office365",
+              "cloud/microsoft-graph",
+              "cloud/github",
+              "cloud/docker"
+            ]
+          },
+          {
+            "group": "Agent Management",
+            "pages": [
+              "agents/overview",
+              "agents/deployment",
+              "agents/monitoring",
+              "agents/configuration",
+              "agents/system-inventory"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/authentication",
+              "configuration/single-sign-on",
+              "configuration/custom-branding",
+              "configuration/notifications-alerting",
+              "configuration/health-check"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/building",
+              "development/testing",
+              "development/contributing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/console"
+            ]
+          },
+          {
+            "group": "Plugin APIs",
+            "pages": [
+              "api/main-plugin",
+              "api/wazuh-core",
+              "api/wazuh-check-updates"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/components/agents",
+              "api/components/overview",
+              "api/components/management",
+              "api/components/security",
+              "api/components/settings"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "User Guides",
+            "pages": [
+              "guides/getting-started",
+              "guides/threat-analysis",
+              "guides/compliance-monitoring",
+              "guides/agent-deployment"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "guides/migration-4x-5x",
+              "guides/upgrade",
+              "guides/backup-restore",
+              "guides/performance-tuning",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "guides/custom-dashboards",
+              "guides/external-integrations",
+              "guides/mitre-attack-mapping",
+              "guides/security-hardening"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Security monitoring and threat hunting dashboard",
+    "File integrity monitoring and malware detection",
+    "Vulnerability detection and system auditing",
+    "Compliance frameworks (PCI DSS, GDPR, HIPAA, NIST 800-53, TSC)",
+    "Cloud security integrations (AWS, GCP, Azure, Office 365)",
+    "MITRE ATT&CK framework mapping",
+    "Agent management and endpoint monitoring",
+    "Configuration assessment (SCA)",
+    "System inventory tracking",
+    "Custom branding and SSO support",
+    "Health check and alerting system",
+    "API console for testing endpoints"
+  ],
+  "publicApiSurface": [
+    "WazuhPlugin - Main plugin lifecycle and setup",
+    "WazuhCorePlugin - Core services and utilities",
+    "WazuhCheckUpdatesPlugin - Update checking functionality",
+    "AgentController - Agent management and monitoring",
+    "SecurityModules - Threat hunting, FIM, malware detection",
+    "ComplianceModules - PCI DSS, GDPR, HIPAA, NIST, TSC",
+    "CloudIntegrations - AWS, GCP, Office 365, GitHub",
+    "ConfigurationAssessment - SCA scanning and reporting",
+    "SystemInventory - Hardware, software, network tracking",
+    "HealthCheck - System health monitoring",
+    "NotificationService - Alert and notification management",
+    "WazuhAPI - RESTful API client for Wazuh server",
+    "DashboardComponents - React components for UI"
+  ]
+}
