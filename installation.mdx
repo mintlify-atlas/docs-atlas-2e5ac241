@@ -1,0 +1,401 @@
+---
+title: Installation Guide
+description: Complete guide to installing and configuring Wazuh Dashboard Plugins for development and production environments
+---
+
+## Prerequisites
+
+Before installing Wazuh Dashboard Plugins, ensure you have the following:
+
+<Steps>
+  <Step title="Node.js">
+    Install Node.js version **22.22.0** (as specified in `.nvmrc`)
+    
+    ```bash
+    # Using nvm (recommended)
+    nvm install 22.22.0
+    nvm use 22.22.0
+    ```
+  </Step>
+  
+  <Step title="Yarn Package Manager">
+    Install Yarn for dependency management
+    
+    ```bash
+    npm install -g yarn
+    ```
+  </Step>
+  
+  <Step title="OpenSearch Dashboards">
+    Have a compatible OpenSearch Dashboards instance (version 3.5.0 for Wazuh 5.0.0)
+  </Step>
+</Steps>
+
+## Installation Methods
+
+### Method 1: Development Installation
+
+For development purposes, you'll work with the source code directly.
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/wazuh/wazuh-dashboard-plugins.git
+    cd wazuh-dashboard-plugins
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    Install dependencies for each plugin:
+    
+    ```bash
+    # Main plugin
+    cd plugins/main
+    yarn install
+    
+    # Wazuh Core plugin
+    cd ../wazuh-core
+    yarn install
+    
+    # Wazuh Check Updates plugin
+    cd ../wazuh-check-updates
+    yarn install
+    ```
+  </Step>
+  
+  <Step title="Generate API Data">
+    Update API information from the Wazuh server specification:
+    
+    ```bash
+    cd plugins/main
+    yarn generate:api-data --spec https://raw.githubusercontent.com/wazuh/wazuh/v5.0.0/api/api/spec/spec.yaml
+    ```
+  </Step>
+</Steps>
+
+### Method 2: Building from Source
+
+Build distributable plugin packages for installation.
+
+<Steps>
+  <Step title="Set Environment Variables">
+    ```bash
+    export OPENSEARCH_DASHBOARDS_VERSION=3.5.0
+    ```
+  </Step>
+  
+  <Step title="Build the Main Plugin">
+    ```bash
+    cd plugins/main
+    yarn build
+    ```
+    
+    The build artifact will be created in `plugins/main/build/`
+  </Step>
+  
+  <Step title="Build Core Plugins">
+    ```bash
+    # Wazuh Core
+    cd plugins/wazuh-core
+    yarn build
+    
+    # Wazuh Check Updates
+    cd ../wazuh-check-updates
+    yarn build
+    ```
+  </Step>
+  
+  <Step title="Install to OpenSearch Dashboards">
+    ```bash
+    # Navigate to your OpenSearch Dashboards installation
+    cd /path/to/opensearch-dashboards
+    
+    # Install the plugins
+    bin/opensearch-dashboards-plugin install file:///path/to/wazuh-dashboard-plugins/plugins/main/build/wazuh-5.0.0.zip
+    bin/opensearch-dashboards-plugin install file:///path/to/wazuh-dashboard-plugins/plugins/wazuh-core/build/wazuhCore-5.0.0.zip
+    bin/opensearch-dashboards-plugin install file:///path/to/wazuh-dashboard-plugins/plugins/wazuh-check-updates/build/wazuhCheckUpdates-5.0.0.zip
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Plugins must be installed in the correct order due to dependencies:
+  1. wazuh-core
+  2. wazuh-check-updates
+  3. main (wazuh)
+</Warning>
+
+## Docker Development Environment
+
+Wazuh provides Docker-based development environments for easier setup.
+
+### Prerequisites
+
+<Steps>
+  <Step title="Install Docker Desktop">
+    Install [Docker Desktop](https://docs.docker.com/get-docker/) with Docker Compose v2.20.2 or higher
+  </Step>
+  
+  <Step title="Create Docker Networks">
+    ```bash
+    docker network create devel
+    docker network create mon
+    ```
+  </Step>
+  
+  <Step title="Install Loki Driver">
+    ```bash
+    docker plugin install grafana/loki-docker-driver:latest --alias loki --grant-all-permissions
+    ```
+  </Step>
+  
+  <Step title="Allocate Resources">
+    Configure Docker Desktop with:
+    - Minimum 8 GB RAM
+    - 4 CPU cores
+  </Step>
+  
+  <Step title="Set Up Permissions (Linux)">
+    ```bash
+    sudo groupadd -g 100999 docker-desktop
+    sudo useradd -u 100999 -g 100999 -M docker-desktop
+    sudo chown -R $USER:docker-desktop /path/to/wazuh-dashboard-plugins
+    sudo usermod -aG docker-desktop $USER
+    ```
+  </Step>
+</Steps>
+
+### Starting the Development Environment
+
+<CodeGroup>
+```bash Basic Usage
+cd docker/osd-dev
+./dev.sh -o 3.5.0 -d 3.5.0 up
+```
+
+```bash With External Plugins
+# Set environment variables for external plugins
+export WZ_REPORTING=~/path/to/wazuh-dashboard-reporting
+export WZ_SECURITY=~/path/to/wazuh-security-dashboards-plugin
+
+# Start with external plugins
+./dev.sh -o 3.5.0 -d 3.5.0 \
+  -r wazuh-dashboard-reporting=$WZ_REPORTING \
+  -r wazuh-security-dashboards-plugin=$WZ_SECURITY up
+```
+
+```bash Auto-detection Mode
+# Run from inside the repository (detects internal plugins automatically)
+./dev.sh -o 3.5.0 -d 3.5.0 up
+```
+</CodeGroup>
+
+### Working Inside the Container
+
+<Steps>
+  <Step title="Attach to Container">
+    ```bash
+    docker exec -it <container-name> bash
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ```bash
+    cd /usr/share/opensearch-dashboards/plugins/wazuh
+    yarn install
+    ```
+  </Step>
+  
+  <Step title="Start OpenSearch Dashboards">
+    ```bash
+    cd /usr/share/opensearch-dashboards
+    yarn start
+    ```
+  </Step>
+</Steps>
+
+## Configuration
+
+### Plugin Dependencies
+
+The main Wazuh plugin requires these OpenSearch Dashboards plugins:
+
+<Accordion title="Required Plugins">
+- `navigation`
+- `data`
+- `dashboard`
+- `embeddable`
+- `discover`
+- `inspector`
+- `visualizations`
+- `uiActions`
+- `charts`
+- `savedObjects`
+- `opensearchDashboardsReact`
+- `opensearchDashboardsUtils`
+- `opensearchDashboardsLegacy`
+- `wazuhCheckUpdates`
+- `wazuhCore`
+</Accordion>
+
+<Accordion title="Optional Plugins">
+- `security`
+- `securityDashboards`
+- `searchguard`
+- `telemetry`
+- `notificationsDashboards`
+- `alertingDashboards`
+- `reportsDashboards`
+</Accordion>
+
+### Package.json Overview
+
+The main plugin's package.json defines:
+
+```json
+{
+  "name": "wazuh",
+  "version": "5.0.0",
+  "revision": "00",
+  "pluginPlatform": {
+    "version": "3.5.0"
+  },
+  "description": "Wazuh dashboard"
+}
+```
+
+### Key Scripts
+
+<CodeGroup>
+```bash Linting
+# Lint all code
+yarn lint
+
+# Lint specific areas
+yarn lint:public
+yarn lint:server
+yarn lint:common
+
+# Auto-fix issues
+yarn lint:fix
+```
+
+```bash Testing
+# Run Jest tests
+yarn test:jest
+
+# Run server tests
+yarn test:server
+
+# Run browser tests
+yarn test:browser
+```
+
+```bash Building
+# Build the plugin
+yarn build
+
+# Build with specific OpenSearch Dashboards version
+OPENSEARCH_DASHBOARDS_VERSION=3.5.0 yarn build
+```
+
+```bash Development
+# Start development server
+yarn start
+
+# Format code
+yarn format
+```
+</CodeGroup>
+
+## Post-Installation
+
+### Verify Installation
+
+<Steps>
+  <Step title="Check Plugin List">
+    ```bash
+    bin/opensearch-dashboards-plugin list
+    ```
+    
+    You should see:
+    - `wazuh@5.0.0-00`
+    - `wazuhCore@5.0.0-00`
+    - `wazuhCheckUpdates@5.0.0-00`
+  </Step>
+  
+  <Step title="Start OpenSearch Dashboards">
+    ```bash
+    bin/opensearch-dashboards
+    ```
+  </Step>
+  
+  <Step title="Access the Dashboard">
+    Navigate to `http://localhost:5601` and verify the Wazuh plugin appears in the menu
+  </Step>
+</Steps>
+
+### Health Check
+
+The Wazuh plugin includes automatic health checks that run on startup:
+
+- Index pattern validation
+- API connectivity tests
+- Server compatibility checks
+- Default configuration setup
+
+<Tip>
+  Check the OpenSearch Dashboards logs at `logs/opensearch_dashboards.log` if you encounter issues during startup.
+</Tip>
+
+## Troubleshooting
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Node Version Mismatch">
+    Ensure you're using Node.js 22.22.0:
+    ```bash
+    node --version  # Should output v22.22.0
+    nvm use 22.22.0
+    ```
+  </Accordion>
+  
+  <Accordion title="Build Failures">
+    Clear the build cache and reinstall:
+    ```bash
+    rm -rf node_modules build
+    yarn cache clean
+    yarn install
+    yarn build
+    ```
+  </Accordion>
+  
+  <Accordion title="Docker Permission Errors">
+    On Linux, ensure proper group permissions:
+    ```bash
+    sudo chown -R $USER:docker-desktop /path/to/plugins
+    ```
+  </Accordion>
+  
+  <Accordion title="Plugin Not Loading">
+    Check plugin dependencies are installed in correct order and that opensearch_dashboards.json specifies the right platform version.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Set up your first Wazuh environment
+  </Card>
+  <Card title="Compatibility Matrix" icon="table" href="/compatibility">
+    Check version compatibility
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="https://github.com/wazuh/wazuh-dashboard-plugins/blob/master/CONTRIBUTING.md">
+    Learn how to contribute
+  </Card>
+  <Card title="Development Guide" icon="code" href="https://github.com/wazuh/wazuh-dashboard-plugins/blob/master/STYLEGUIDE.md">
+    Review coding standards
+  </Card>
+</CardGroup>

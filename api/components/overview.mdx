@@ -1,0 +1,644 @@
+---
+title: Overview Components API
+description: React components for dashboards and statistics displays
+---
+
+The Overview components provide dashboard views, statistics displays, and module interfaces for visualizing Wazuh data.
+
+## Overview
+
+Main overview dashboard component with module navigation.
+
+**Location:** `plugins/main/public/components/overview/overview.tsx:31`
+
+### Usage
+
+```typescript
+import React from 'react';
+import { Overview } from '../components/overview/overview';
+
+function App() {
+  return <Overview />;
+}
+```
+
+The Overview component is a routed component that handles:
+- Welcome screen display
+- Module dashboards (Security Events, FIM, Vulnerabilities, etc.)
+- Agent selection and filtering
+- Query state management
+
+### Query Parameters
+
+The component responds to URL query parameters:
+
+<ParamField query="tab" type="string">
+  Active module tab
+  
+  **Possible values:**
+  - `"welcome"` - Welcome dashboard
+  - `"general"` - Security events
+  - `"fim"` - File integrity monitoring
+  - `"vulnerability"` - Vulnerability detection
+  - `"mitre"` - MITRE ATT&CK
+  - `"virustotal"` - VirusTotal integration
+  - `"osquery"` - Osquery
+  - `"docker"` - Docker monitoring
+  - And more module-specific tabs
+</ParamField>
+
+<ParamField query="tabView" type="string" default="dashboard">
+  View mode for the selected tab
+  
+  **Possible values:**
+  - `"dashboard"` - Dashboard view
+  - `"events"` - Events table view
+  - `"panels"` - Custom panels view
+</ParamField>
+
+<ParamField query="agentId" type="string">
+  Filter data by specific agent ID
+</ParamField>
+
+### Example URLs
+
+```
+# Welcome dashboard
+/app/wazuh#/overview?tab=welcome
+
+# Security events for specific agent
+/app/wazuh#/overview?tab=general&agentId=001
+
+# FIM events view
+/app/wazuh#/overview?tab=fim&tabView=events
+```
+
+## Stats
+
+Statistics summary component for the overview dashboard.
+
+**Location:** `plugins/main/public/controllers/overview/components/stats.tsx`
+
+### Props
+
+<ParamField path="agentData" type="object" required>
+  Agent summary data
+  
+  <Expandable title="properties">
+    <ParamField path="active" type="number">
+      Count of active agents
+    </ParamField>
+    
+    <ParamField path="disconnected" type="number">
+      Count of disconnected agents
+    </ParamField>
+    
+    <ParamField path="never_connected" type="number">
+      Count of agents that never connected
+    </ParamField>
+    
+    <ParamField path="pending" type="number">
+      Count of pending agents
+    </ParamField>
+    
+    <ParamField path="total" type="number">
+      Total agent count
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Usage
+
+```typescript
+import React, { useEffect, useState } from 'react';
+import { Stats } from '../controllers/overview/components/stats';
+import { WzRequest } from '../react-services';
+
+function OverviewStats() {
+  const [agentData, setAgentData] = useState(null);
+  
+  useEffect(() => {
+    const fetchStats = async () => {
+      const response = await WzRequest.apiReq(
+        'GET',
+        '/agents/summary/status',
+        {}
+      );
+      setAgentData(response.data.data.connection);
+    };
+    fetchStats();
+  }, []);
+  
+  return agentData ? <Stats agentData={agentData} /> : null;
+}
+```
+
+## OverviewWelcome
+
+Welcome screen component with module cards and quick actions.
+
+**Location:** `plugins/main/public/components/common/welcome/overview-welcome.tsx`
+
+### Props
+
+<ParamField path="agentData" type="object">
+  Agent summary statistics
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { OverviewWelcome } from '../components/common/welcome/overview-welcome';
+
+function WelcomeDashboard({ agentStats }) {
+  return <OverviewWelcome agentData={agentStats} />;
+}
+```
+
+The component displays:
+- Agent status summary cards
+- Module navigation cards
+- Quick action buttons
+- Getting started information
+
+## MainModule
+
+Module dashboard container with filters and visualizations.
+
+**Location:** `plugins/main/public/components/common/modules/main.tsx`
+
+### Props
+
+<ParamField path="section" type="string" required>
+  Module identifier (e.g., "general", "fim", "vulnerability")
+</ParamField>
+
+<ParamField path="agentId" type="string">
+  Filter by specific agent
+</ParamField>
+
+<ParamField path="tabView" type="string" default="dashboard">
+  Active view mode
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { MainModule } from '../components/common/modules/main';
+
+function SecurityEventsModule({ agentId }) {
+  return (
+    <MainModule
+      section="general"
+      agentId={agentId}
+      tabView="dashboard"
+    />
+  );
+}
+```
+
+## WzCurrentOverviewSectionWrapper
+
+Wrapper component that manages the current overview section context.
+
+**Location:** `plugins/main/public/components/common/modules/overview-current-section-wrapper.tsx`
+
+### Props
+
+<ParamField path="section" type="string" required>
+  Current module section
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Child components
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { WzCurrentOverviewSectionWrapper } from '../components/common/modules/overview-current-section-wrapper';
+
+function ModuleView({ section }) {
+  return (
+    <WzCurrentOverviewSectionWrapper section={section}>
+      {/* Module content */}
+    </WzCurrentOverviewSectionWrapper>
+  );
+}
+```
+
+## Module-Specific Components
+
+### Security Events
+
+#### EventsTable
+
+Displays security events in a data table.
+
+**Props:**
+
+<ParamField path="filters" type="object">
+  Search filters to apply
+</ParamField>
+
+<ParamField path="agentId" type="string">
+  Filter by agent ID
+</ParamField>
+
+<ParamField path="timeRange" type="object">
+  Time range for events
+  
+  <Expandable title="properties">
+    <ParamField path="from" type="string">
+      Start time (ISO 8601)
+    </ParamField>
+    
+    <ParamField path="to" type="string">
+      End time (ISO 8601)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React from 'react';
+import { EventsTable } from '../components/overview/events-table';
+
+function SecurityEvents() {
+  const timeRange = {
+    from: 'now-24h',
+    to: 'now'
+  };
+  
+  return (
+    <EventsTable
+      filters={{}}
+      timeRange={timeRange}
+    />
+  );
+}
+```
+
+### Vulnerability Detection
+
+#### VulnerabilityDashboard
+
+Displays vulnerability detection statistics and findings.
+
+**Props:**
+
+<ParamField path="agentId" type="string">
+  Filter vulnerabilities by agent
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React from 'react';
+import { VulnerabilityDashboard } from '../components/overview/vulnerability';
+
+function VulnModule({ agentId }) {
+  return <VulnerabilityDashboard agentId={agentId} />;
+}
+```
+
+### File Integrity Monitoring
+
+#### FIMDashboard
+
+Displays FIM events and statistics.
+
+**Props:**
+
+<ParamField path="agentId" type="string">
+  Filter FIM events by agent
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React from 'react';
+import { FIMDashboard } from '../components/overview/fim';
+
+function FIMModule({ agentId }) {
+  return <FIMDashboard agentId={agentId} />;
+}
+```
+
+## Chart Components
+
+### WzVisualize
+
+Wrapper for rendering Wazuh visualizations.
+
+**Location:** `plugins/main/public/components/common/charts/wz-visualize.tsx`
+
+#### Props
+
+<ParamField path="visualizationId" type="string" required>
+  Saved object ID of the visualization
+</ParamField>
+
+<ParamField path="filters" type="object">
+  Additional filters to apply
+</ParamField>
+
+<ParamField path="timeRange" type="object">
+  Time range for the visualization
+</ParamField>
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { WzVisualize } from '../components/common/charts/wz-visualize';
+
+function CustomChart() {
+  return (
+    <WzVisualize
+      visualizationId="Wazuh-App-Overview-General-Alerts"
+      filters={{}}
+      timeRange={{ from: 'now-24h', to: 'now' }}
+    />
+  );
+}
+```
+
+## Dashboard Components
+
+### DashboardByRenderer
+
+Renders OpenSearch Dashboards dashboards within Wazuh.
+
+**Location:** `plugins/main/public/components/common/dashboards/dashboard-by-renderer.tsx`
+
+#### Props
+
+<ParamField path="dashboardId" type="string" required>
+  Dashboard saved object ID
+</ParamField>
+
+<ParamField path="filters" type="object">
+  Dashboard filters
+</ParamField>
+
+<ParamField path="query" type="object">
+  Search query
+</ParamField>
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { DashboardByRenderer } from '../components/common/dashboards/dashboard-by-renderer';
+
+function EmbeddedDashboard() {
+  return (
+    <DashboardByRenderer
+      dashboardId="Wazuh-App-Overview-General"
+      filters={[]}
+    />
+  );
+}
+```
+
+## Complete Example
+
+Full overview module implementation:
+
+```typescript
+import React, { useEffect, useState } from 'react';
+import {
+  EuiPage,
+  EuiPageBody,
+  EuiPageContent,
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiPanel,
+  EuiSpacer,
+} from '@elastic/eui';
+import { Stats } from '../controllers/overview/components/stats';
+import { OverviewWelcome } from '../components/common/welcome/overview-welcome';
+import { MainModule } from '../components/common/modules/main';
+import { WzCurrentOverviewSectionWrapper } from '../components/common/modules/overview-current-section-wrapper';
+import { WzRequest } from '../react-services';
+import { useRouterSearch } from '../components/common/hooks';
+
+function CustomOverview() {
+  const [agentData, setAgentData] = useState(null);
+  const { tab = 'welcome', tabView = 'dashboard', agentId } = useRouterSearch();
+  
+  useEffect(() => {
+    const fetchAgentStats = async () => {
+      try {
+        const response = await WzRequest.apiReq(
+          'GET',
+          '/agents/summary/status',
+          {}
+        );
+        setAgentData(response.data.data.connection);
+      } catch (error) {
+        console.error('Failed to fetch agent stats:', error);
+      }
+    };
+    
+    if (tab === 'welcome') {
+      fetchAgentStats();
+    }
+  }, [tab]);
+  
+  const renderContent = () => {
+    if (tab === 'welcome') {
+      return (
+        <>
+          {agentData && (
+            <>
+              <Stats agentData={agentData} />
+              <EuiSpacer size="l" />
+            </>
+          )}
+          <OverviewWelcome agentData={agentData} />
+        </>
+      );
+    }
+    
+    return (
+      <WzCurrentOverviewSectionWrapper section={tab}>
+        <MainModule
+          section={tab}
+          agentId={agentId}
+          tabView={tabView}
+        />
+      </WzCurrentOverviewSectionWrapper>
+    );
+  };
+  
+  return (
+    <EuiPage>
+      <EuiPageBody>
+        <EuiPageContent>
+          {renderContent()}
+        </EuiPageContent>
+      </EuiPageBody>
+    </EuiPage>
+  );
+}
+
+export default CustomOverview;
+```
+
+## Available Modules
+
+The Overview component supports these modules:
+
+<CardGroup cols={3}>
+  <Card title="Security Events" icon="shield">
+    General security events and alerts
+  </Card>
+  <Card title="FIM" icon="file">
+    File Integrity Monitoring
+  </Card>
+  <Card title="Vulnerabilities" icon="bug">
+    Vulnerability detection findings
+  </Card>
+  <Card title="MITRE ATT&CK" icon="diagram-project">
+    MITRE framework mapping
+  </Card>
+  <Card title="SCA" icon="check-circle">
+    Security Configuration Assessment
+  </Card>
+  <Card title="PCI DSS" icon="credit-card">
+    PCI DSS compliance
+  </Card>
+  <Card title="GDPR" icon="scale-balanced">
+    GDPR compliance
+  </Card>
+  <Card title="TSC" icon="building-columns">
+    TSC compliance
+  </Card>
+  <Card title="NIST" icon="landmark">
+    NIST framework
+  </Card>
+</CardGroup>
+
+## Hooks
+
+### useRouterSearch()
+
+Hook to access URL query parameters.
+
+**Returns:** Object with query parameters
+
+```typescript
+import { useRouterSearch } from '../components/common/hooks';
+
+function MyComponent() {
+  const { tab, agentId, tabView } = useRouterSearch();
+  
+  // Use query params
+}
+```
+
+### useAsyncAction()
+
+Hook for managing async operations with loading and error states.
+
+**Signature:**
+
+```typescript
+function useAsyncAction<T>(
+  action: () => Promise<T>,
+  dependencies: any[]
+): {
+  run: () => Promise<void>;
+  loading: boolean;
+  error: Error | null;
+  data: T | null;
+}
+```
+
+**Usage:**
+
+```typescript
+import { useAsyncAction } from '../components/common/hooks';
+
+function DataLoader() {
+  const action = useAsyncAction(async () => {
+    const response = await WzRequest.apiReq('GET', '/agents', {});
+    return response.data.data.affected_items;
+  }, []);
+  
+  useEffect(() => {
+    action.run();
+  }, []);
+  
+  if (action.loading) return <div>Loading...</div>;
+  if (action.error) return <div>Error: {action.error.message}</div>;
+  
+  return <div>Data: {JSON.stringify(action.data)}</div>;
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use URL Parameters for State">
+    Store dashboard state in URL parameters for bookmarkability:
+    
+    ```typescript
+    // Navigate to a module
+    NavigationService.getInstance().navigate(
+      `/overview?tab=fim&agentId=001`
+    );
+    ```
+  </Accordion>
+  
+  <Accordion title="Sync Query State">
+    Keep search bar state synchronized with URL:
+    
+    ```typescript
+    import { syncQueryStateWithUrl } from 'data/public';
+    
+    useEffect(() => {
+      const { stop } = syncQueryStateWithUrl(
+        queryService.state$,
+        osdUrlStateStorage
+      );
+      return stop;
+    }, []);
+    ```
+  </Accordion>
+  
+  <Accordion title="Handle Agent Selection">
+    Update URL when agent selection changes:
+    
+    ```typescript
+    const handleAgentChange = (agentId: string) => {
+      NavigationService.getInstance().navigate(
+        `/overview?tab=${tab}&agentId=${agentId}`
+      );
+    };
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Agents Components" icon="users" href="/api/components/agents">
+    Agent management components
+  </Card>
+  <Card title="Main Plugin" icon="cube" href="/api/main-plugin">
+    Core plugin API
+  </Card>
+  <Card title="Dashboards" icon="chart-line" href="/customize/ui/dashboards">
+    Creating custom dashboards
+  </Card>
+  <Card title="Modules" icon="puzzle-piece" href="/customize/features/modules">
+    Module development guide
+  </Card>
+</CardGroup>

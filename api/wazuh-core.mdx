@@ -1,0 +1,608 @@
+---
+title: Wazuh Core Plugin API
+description: API reference for the Wazuh Core shared services plugin
+---
+
+The Wazuh Core plugin provides shared services, configuration management, security utilities, and API client functionality used by all other Wazuh plugins.
+
+## Plugin Class
+
+### WazuhCorePlugin
+
+**Location:** `plugins/wazuh-core/public/plugin.ts:20`
+
+```typescript
+export class WazuhCorePlugin
+  implements Plugin<WazuhCorePluginSetup, WazuhCorePluginStart>
+```
+
+## Lifecycle Methods
+
+### setup()
+
+Initializes core services during the setup phase.
+
+**Signature:**
+
+```typescript
+public async setup(core: CoreSetup): Promise<WazuhCorePluginSetup>
+```
+
+<ParamField path="core" type="CoreSetup" required>
+  OpenSearch Dashboards core setup contract
+</ParamField>
+
+**Returns:** `Promise<WazuhCorePluginSetup>`
+
+<ResponseField name="configuration" type="Configuration">
+  Configuration service for reading and managing plugin settings
+</ResponseField>
+
+<ResponseField name="dashboardSecurity" type="DashboardSecurity">
+  Security utilities for authentication and authorization
+</ResponseField>
+
+<ResponseField name="utils" type="object">
+  Utility functions
+  
+  <Expandable title="properties">
+    <ResponseField name="formatUIDate" type="(date: Date) => string">
+      Formats a Date object for UI display
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="API_USER_STATUS_RUN_AS" type="object">
+  Constants for run_as API user statuses
+</ResponseField>
+
+<ResponseField name="SettingsValidator" type="class">
+  Validation utilities for settings
+</ResponseField>
+
+**Example:**
+
+```typescript
+export class MyPlugin implements Plugin {
+  public setup(core: CoreSetup, plugins: { wazuhCore: WazuhCorePluginSetup }) {
+    // Access configuration
+    const config = plugins.wazuhCore.configuration;
+    
+    // Use dashboard security
+    const security = plugins.wazuhCore.dashboardSecurity;
+    
+    // Use utilities
+    const formatted = plugins.wazuhCore.utils.formatUIDate(new Date());
+  }
+}
+```
+
+### start()
+
+Activates services during the start phase.
+
+**Signature:**
+
+```typescript
+public async start(core: CoreStart): Promise<WazuhCorePluginStart>
+```
+
+<ParamField path="core" type="CoreStart" required>
+  OpenSearch Dashboards core start contract
+</ParamField>
+
+**Returns:** `Promise<WazuhCorePluginStart>`
+
+<ResponseField name="configuration" type="Configuration">
+  Active configuration service instance
+</ResponseField>
+
+<ResponseField name="dashboardSecurity" type="DashboardSecurity">
+  Active security service instance
+</ResponseField>
+
+<ResponseField name="hooks" type="object">
+  React hooks for UI components
+  
+  <Expandable title="properties">
+    <ResponseField name="useDockedSideNav" type="() => boolean">
+      Hook to detect if side navigation is docked
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="utils" type="object">
+  Utility functions (same as setup)
+</ResponseField>
+
+## Configuration Service
+
+Manages plugin configuration from multiple sources.
+
+### Configuration
+
+**Location:** `plugins/wazuh-core/common/services/configuration.ts`
+
+#### get()
+
+Retrieve a configuration value.
+
+**Signature:**
+
+```typescript
+get<T = any>(settingKey: string): Promise<T>
+```
+
+<ParamField path="settingKey" type="string" required>
+  The setting key to retrieve
+</ParamField>
+
+**Returns:** `Promise<T>` - The configuration value
+
+**Example:**
+
+```typescript
+import { getWazuhCorePlugin } from './plugin-services';
+
+const wazuhCore = getWazuhCorePlugin();
+
+// Get index pattern
+const pattern = await wazuhCore.configuration.get('pattern');
+// => "wazuh-alerts-*"
+
+// Get timeout setting
+const timeout = await wazuhCore.configuration.get('timeout');
+// => 20000
+```
+
+#### set()
+
+Update a configuration value.
+
+**Signature:**
+
+```typescript
+set(settingKey: string, value: any): Promise<void>
+```
+
+<ParamField path="settingKey" type="string" required>
+  The setting key to update
+</ParamField>
+
+<ParamField path="value" type="any" required>
+  The new value
+</ParamField>
+
+**Example:**
+
+```typescript
+// Update timeout
+await wazuhCore.configuration.set('timeout', 30000);
+
+// Update index pattern
+await wazuhCore.configuration.set('pattern', 'wazuh-alerts-4.x-*');
+```
+
+#### Common Settings
+
+<ParamField path="pattern" type="string" default="wazuh-alerts-*">
+  Default index pattern for Wazuh alerts
+</ParamField>
+
+<ParamField path="timeout" type="number" default={20000}>
+  Request timeout in milliseconds
+</ParamField>
+
+<ParamField path="ip.selector" type="boolean" default={true}>
+  Enable/disable IP selector in UI
+</ParamField>
+
+<ParamField path="ip.ignore" type="string[]" default={[]}>
+  IP addresses to exclude from monitoring
+</ParamField>
+
+<ParamField path="logs.level" type="string" default="info">
+  Logging level (info, debug, error)
+</ParamField>
+
+<ParamField path="hideManagerAlerts" type="boolean" default={false}>
+  Hide alerts from manager in visualizations
+</ParamField>
+
+## Dashboard Security Service
+
+Handles authentication, authorization, and security platform detection.
+
+### DashboardSecurity
+
+**Location:** `plugins/wazuh-core/public/utils/dashboard-security.ts`
+
+#### fetchCurrentPlatform()
+
+Detects the current security platform.
+
+**Signature:**
+
+```typescript
+fetchCurrentPlatform(): Promise<string>
+```
+
+**Returns:** Platform identifier
+
+<ResponseField name="platform" type="string">
+  One of: 'opensearch', 'xpack', or empty string if no security
+</ResponseField>
+
+**Example:**
+
+```typescript
+const platform = await wazuhCore.dashboardSecurity.fetchCurrentPlatform();
+
+if (platform === 'opensearch') {
+  // OpenSearch Security is active
+} else if (platform === 'xpack') {
+  // Elastic X-Pack security is active
+}
+```
+
+#### fetchCurrentUser()
+
+Retrieves the current authenticated user.
+
+**Signature:**
+
+```typescript
+fetchCurrentUser(): Promise<{
+  username: string,
+  authContext: any
+}>
+```
+
+**Returns:** User information
+
+<ResponseField name="username" type="string">
+  The username of the authenticated user
+</ResponseField>
+
+<ResponseField name="authContext" type="object">
+  Additional authentication context (platform-specific)
+</ResponseField>
+
+**Example:**
+
+```typescript
+const user = await wazuhCore.dashboardSecurity.fetchCurrentUser();
+console.log(`Logged in as: ${user.username}`);
+```
+
+#### fetchCurrentUserRoles()
+
+Retrieves roles for the current user.
+
+**Signature:**
+
+```typescript
+fetchCurrentUserRoles(): Promise<string[]>
+```
+
+**Returns:** `Promise<string[]>` - Array of role names
+
+**Example:**
+
+```typescript
+const roles = await wazuhCore.dashboardSecurity.fetchCurrentUserRoles();
+
+if (roles.includes('administrator')) {
+  // User has admin privileges
+}
+```
+
+#### hasDashboardSecurity()
+
+Checks if a security platform is enabled.
+
+**Signature:**
+
+```typescript
+hasDashboardSecurity(): Promise<boolean>
+```
+
+**Example:**
+
+```typescript
+const hasecurity = await wazuhCore.dashboardSecurity.hasDashboardSecurity();
+
+if (!hasSecurity) {
+  // Show security warning
+}
+```
+
+## Server Plugin
+
+The server-side Core plugin provides API clients and host management.
+
+### WazuhCorePlugin (Server)
+
+**Location:** `plugins/wazuh-core/server/plugin.ts:28`
+
+### setup() (Server)
+
+**Signature:**
+
+```typescript
+public async setup(
+  core: CoreSetup,
+  plugins: PluginSetup
+): Promise<WazuhCorePluginSetup>
+```
+
+**Returns:** Server setup contract
+
+<ResponseField name="dashboardSecurity" type="ISecurityFactory">
+  Server-side security factory
+</ResponseField>
+
+<ResponseField name="configuration" type="IConfigurationEnhanced">
+  Server configuration service
+</ResponseField>
+
+<ResponseField name="manageHosts" type="ManageHosts">
+  API host management service
+</ResponseField>
+
+<ResponseField name="serverAPIClient" type="ServerAPIClient">
+  Wazuh API client
+</ResponseField>
+
+<ResponseField name="api" type="object">
+  API client interfaces
+  
+  <Expandable title="properties">
+    <ResponseField name="client.asInternalUser" type="ServerAPIInternalUserClient">
+      API client using internal credentials
+    </ResponseField>
+    
+    <ResponseField name="client.asScoped" type="Function">
+      Creates a scoped client for the current request user
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Server API Client
+
+Makes authenticated requests to the Wazuh API.
+
+#### request() (asCurrentUser)
+
+Make an API request as the current user.
+
+**Signature:**
+
+```typescript
+request(
+  method: string,
+  path: string,
+  data: any,
+  options: { apiHostID: string; forceRefresh?: boolean }
+): Promise<any>
+```
+
+<ParamField path="method" type="string" required>
+  HTTP method (GET, POST, PUT, DELETE)
+</ParamField>
+
+<ParamField path="path" type="string" required>
+  API endpoint path
+</ParamField>
+
+<ParamField path="data" type="object" required>
+  Request body
+</ParamField>
+
+<ParamField path="options.apiHostID" type="string" required>
+  API host identifier
+</ParamField>
+
+<ParamField path="options.forceRefresh" type="boolean" default={false}>
+  Force token refresh
+</ParamField>
+
+**Example:**
+
+```typescript
+// In a route handler
+router.get(
+  { path: '/api/agents/summary', validate: false },
+  async (context, request, response) => {
+    try {
+      const result = await context.wazuh_core.api.client.asCurrentUser.request(
+        'GET',
+        '/agents/summary/status',
+        {},
+        { apiHostID: 'default' }
+      );
+      
+      return response.ok({ body: result });
+    } catch (error) {
+      return response.customError({
+        statusCode: error.statusCode || 500,
+        body: { message: error.message }
+      });
+    }
+  }
+);
+```
+
+#### authenticate()
+
+Authenticate and retrieve an API token.
+
+**Signature:**
+
+```typescript
+authenticate(apiHostID: string): Promise<string>
+```
+
+<ParamField path="apiHostID" type="string" required>
+  API host identifier
+</ParamField>
+
+**Returns:** `Promise<string>` - Authentication token
+
+**Example:**
+
+```typescript
+const token = await context.wazuh_core.api.client.asCurrentUser.authenticate('default');
+```
+
+## Request Handler Context
+
+The Core plugin extends the request handler context.
+
+**Type Definition:**
+
+```typescript
+declare module 'opensearch_dashboards/server' {
+  interface RequestHandlerContext {
+    wazuh_core: {
+      configuration: IConfigurationEnhanced;
+      dashboardSecurity: ISecurityFactory;
+      manageHosts: ManageHosts;
+      serverAPIClient: ServerAPIClient;
+      api: {
+        client: {
+          asInternalUser: ServerAPIInternalUserClient;
+          asCurrentUser: ServerAPIScopedUserClient;
+        };
+      };
+    };
+  }
+}
+```
+
+**Usage:**
+
+```typescript
+router.get(
+  { path: '/my-endpoint', validate: false },
+  async (context, request, response) => {
+    // Access Core services via context
+    const config = context.wazuh_core.configuration;
+    const security = context.wazuh_core.dashboardSecurity;
+    const api = context.wazuh_core.api.client.asCurrentUser;
+    
+    // Make API request
+    const agents = await api.request(
+      'GET',
+      '/agents',
+      {},
+      { apiHostID: 'default' }
+    );
+    
+    return response.ok({ body: agents });
+  }
+);
+```
+
+## Utilities
+
+### formatUIDate()
+
+Formats a Date object for consistent UI display.
+
+**Signature:**
+
+```typescript
+formatUIDate(date: Date): string
+```
+
+<ParamField path="date" type="Date" required>
+  Date to format
+</ParamField>
+
+**Returns:** Formatted date string
+
+**Example:**
+
+```typescript
+import { getWazuhCorePlugin } from './plugin-services';
+
+const formatted = getWazuhCorePlugin().utils.formatUIDate(new Date());
+// => "2026-03-04 10:30:45"
+```
+
+## Hooks
+
+### useDockedSideNav()
+
+React hook to determine if side navigation is docked.
+
+**Signature:**
+
+```typescript
+function useDockedSideNav(): boolean
+```
+
+**Returns:** `boolean` - True if side nav is docked
+
+**Example:**
+
+```typescript
+import React from 'react';
+import { getWazuhCorePlugin } from './plugin-services';
+
+function MyComponent() {
+  const { useDockedSideNav } = getWazuhCorePlugin().hooks;
+  const isDocked = useDockedSideNav();
+  
+  return (
+    <div className={isDocked ? 'with-docked-nav' : 'without-docked-nav'}>
+      Content
+    </div>
+  );
+}
+```
+
+## Constants
+
+### API_USER_STATUS_RUN_AS
+
+Status codes for run_as API user configuration.
+
+**Location:** `plugins/wazuh-core/common/api-user-status-run-as.ts`
+
+```typescript
+export const API_USER_STATUS_RUN_AS = {
+  ALL_DISABLED: 0,
+  USER_NOT_ALLOWED: 1,
+  HOST_DISABLED: 2,
+  ENABLED: 3,
+} as const;
+```
+
+**Usage:**
+
+```typescript
+import { API_USER_STATUS_RUN_AS } from 'plugins/wazuh-core/public';
+
+if (status === API_USER_STATUS_RUN_AS.ENABLED) {
+  // run_as is enabled
+}
+```
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Main Plugin API" icon="cube" href="/api/main-plugin">
+    Main dashboard plugin reference
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/customize/settings/plugin-settings">
+    Plugin configuration guide
+  </Card>
+  <Card title="Security" icon="shield" href="/customize/security/authentication">
+    Security configuration
+  </Card>
+  <Card title="API Client" icon="plug" href="/api/console">
+    API console usage
+  </Card>
+</CardGroup>

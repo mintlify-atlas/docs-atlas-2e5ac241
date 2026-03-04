@@ -1,0 +1,330 @@
+---
+title: Getting Started with Wazuh Dashboard
+description: A comprehensive guide to help you get started with Wazuh Dashboard Plugins and navigate the user interface effectively
+---
+
+## Overview
+
+Wazuh Dashboard provides a powerful web interface for security monitoring, threat detection, and compliance management. This guide will help you get started with the dashboard and understand its core features.
+
+## What is Wazuh Dashboard?
+
+Wazuh Dashboard is the visualization and management interface for the Wazuh security platform. It enables you to:
+
+- Monitor security events in real-time
+- Analyze threats and vulnerabilities
+- Manage agents across your infrastructure
+- Track compliance with regulatory standards
+- Visualize security data through interactive dashboards
+
+## First Steps
+
+<Steps>
+  <Step title="Access the Dashboard">
+    Navigate to your Wazuh Dashboard URL (typically `https://your-server:443`) and log in with your credentials.
+    
+    The default credentials are:
+    - **Username**: admin
+    - **Password**: admin (change this immediately after first login)
+  </Step>
+
+  <Step title="Understand the Layout">
+    The dashboard interface consists of several key areas:
+    
+    - **Top Navigation Bar**: Access to global search, time picker, and user settings
+    - **Left Sidebar**: Main navigation menu for modules and features
+    - **Main Content Area**: Displays dashboards, visualizations, and data tables
+    - **Agent Selector**: Quick access to switch between agents (when available)
+  </Step>
+
+  <Step title="Configure Your First API Connection">
+    Before you can view data, ensure your Wazuh API is properly configured:
+    
+    1. Go to **Server Management > API Configuration**
+    2. Click **Add new API**
+    3. Enter your API details:
+       - Cluster/Manager name
+       - URL (e.g., `https://your-wazuh-manager:55000`)
+       - Port (default: 55000)
+       - Username and password
+    4. Click **Save** to test the connection
+  </Step>
+
+  <Step title="Verify Index Patterns">
+    Wazuh uses index patterns to access data:
+    
+    - **wazuh-events-\***: Default index pattern for security events
+    - **wazuh-states-\***: Index patterns for agent state information
+    
+    The dashboard automatically creates these patterns during initial setup.
+  </Step>
+</Steps>
+
+## Navigating the Dashboard
+
+### Main Menu Sections
+
+The left sidebar organizes features into logical groups:
+
+<Accordion title="Server Management">
+  Manage your Wazuh server infrastructure:
+  
+  - **Statistics**: View server performance metrics
+  - **Cluster Management**: Monitor cluster nodes and status
+  - **API Configuration**: Configure API connections
+  - **Settings**: Server and agent configuration
+</Accordion>
+
+<Accordion title="Agent Management">
+  Monitor and control deployed agents:
+  
+  - **Agents Overview**: View all registered agents
+  - **Agent Summary**: Detailed information for individual agents
+  - **Deploy New Agent**: Wizard for agent deployment
+  - **Groups**: Organize agents into logical groups
+</Accordion>
+
+<Accordion title="Threat Detection">
+  Security monitoring and analysis:
+  
+  - **Security Events**: Real-time security event stream
+  - **Threat Hunting**: Advanced threat detection dashboards
+  - **Malware Detection**: Monitor malware detection events
+  - **MITRE ATT&CK**: Map detections to MITRE framework
+</Accordion>
+
+<Accordion title="Compliance & Auditing">
+  Regulatory compliance modules:
+  
+  - **PCI DSS**: Payment Card Industry compliance
+  - **GDPR**: General Data Protection Regulation
+  - **HIPAA**: Healthcare compliance monitoring
+  - **NIST 800-53**: NIST framework compliance
+  - **TSC**: Trust Services Criteria
+</Accordion>
+
+<Accordion title="IT Hygiene">
+  System monitoring and vulnerability management:
+  
+  - **Vulnerability Detection**: Identify security vulnerabilities
+  - **File Integrity Monitoring**: Track file changes
+  - **Security Configuration Assessment**: SCA policy monitoring
+  - **System Inventory**: Hardware and software inventory
+</Accordion>
+
+<Accordion title="Cloud Security">
+  Cloud platform monitoring:
+  
+  - **Amazon Web Services**: AWS security monitoring
+  - **Google Cloud**: GCP event analysis
+  - **Azure**: Microsoft Azure monitoring
+  - **Office 365**: Office 365 security events
+  - **GitHub**: GitHub security monitoring
+  - **Docker**: Container security monitoring
+</Accordion>
+
+## Using the Time Picker
+
+The time picker in the top navigation bar controls the time range for all data displays:
+
+1. Click the **time selector** (shows current range, e.g., "Last 15 minutes")
+2. Choose from quick ranges:
+   - Last 15 minutes
+   - Last 1 hour
+   - Last 24 hours
+   - Last 7 days
+   - Last 30 days
+3. Or set a **custom range** with specific start and end times
+4. Enable **Auto-refresh** to update data automatically
+
+<Note>
+  The time picker affects all dashboards and visualizations. Always verify your time range when investigating specific events.
+</Note>
+
+## Search and Filter
+
+### Global Search Bar
+
+Most views include a search bar powered by OpenSearch Query Language:
+
+```
+// Search for specific rule ID
+rule.id:5503
+
+// Search for events from a specific agent
+agent.name:"web-server-01"
+
+// Combine conditions
+rule.level:>=10 AND rule.groups:"authentication_failed"
+
+// Search within a field
+data.srcip:192.168.1.*
+```
+
+### Applying Filters
+
+<Steps>
+  <Step title="Click on a Value">
+    In any data table or visualization, click on a value to see filter options.
+  </Step>
+
+  <Step title="Choose Filter Action">
+    - **Filter for value**: Show only records with this value
+    - **Filter out value**: Exclude records with this value
+    - **Exists**: Show records where this field exists
+  </Step>
+
+  <Step title="Manage Active Filters">
+    Active filters appear below the search bar:
+    - Click the **X** to remove a filter
+    - Click the filter to edit or invert it
+    - Use **Disable** to temporarily deactivate without removing
+  </Step>
+</Steps>
+
+## Working with Agents
+
+### Agent Selector
+
+Many modules include an agent selector that allows you to:
+
+1. **View All Agents**: See aggregated data across your infrastructure
+2. **Pin Specific Agent**: Focus on a single agent's data
+3. **Switch Agents**: Quickly change between agents
+
+### Agent Status Indicators
+
+- **Active** (green): Agent is connected and reporting
+- **Disconnected** (red): Agent is not communicating
+- **Never Connected** (gray): Agent registered but never connected
+- **Pending** (orange): Agent registration pending
+
+## Customizing Your Experience
+
+### Dashboard Preferences
+
+Configure your dashboard experience:
+
+1. Click your **username** in the top right
+2. Select **Settings** or **Advanced Settings**
+3. Adjust preferences:
+   - Default time range
+   - Refresh interval
+   - Theme (light/dark)
+   - Date format
+   - Timezone
+
+### Saved Searches and Filters
+
+Save frequently used searches:
+
+1. Configure your search and filters
+2. Click **Save** in the search bar
+3. Provide a descriptive name
+4. Load saved searches from the dropdown menu
+
+## Understanding Dashboards
+
+### Dashboard Components
+
+Each module provides pre-built dashboards with:
+
+- **Visualizations**: Charts, graphs, and metrics
+- **Data Tables**: Detailed event listings
+- **Statistics Panels**: Key performance indicators
+- **Heat Maps**: Geographic or temporal patterns
+
+### Interacting with Visualizations
+
+<Accordion title="Click to Filter">
+  Click on any visualization element to automatically filter the entire dashboard:
+  
+  - Click a bar in a bar chart
+  - Select a pie slice
+  - Click a point on a line graph
+</Accordion>
+
+<Accordion title="Hover for Details">
+  Hover over visualization elements to see detailed tooltips with exact values and additional context.
+</Accordion>
+
+<Accordion title="Expand Visualizations">
+  Click the **expand** icon to view a visualization in full-screen mode for detailed analysis.
+</Accordion>
+
+<Accordion title="Export Data">
+  Use the **export** option to download visualization data in various formats (CSV, JSON).
+</Accordion>
+
+## Health Check and Troubleshooting
+
+Wazuh Dashboard includes a health check system that monitors:
+
+- **API Connectivity**: Ensures server API is accessible
+- **Index Patterns**: Verifies index patterns are configured
+- **Sample Data**: Confirms data is flowing correctly
+- **Notification Channels**: Checks alerting configuration
+
+<Warning>
+  If you see health check warnings or errors:
+  
+  1. Review the specific error message
+  2. Check API configuration in Server Management
+  3. Verify index patterns exist
+  4. Ensure agents are connected and reporting
+  5. Check server logs for detailed error information
+</Warning>
+
+## Quick Tips for New Users
+
+<CardGroup cols={2}>
+  <Card title="Start with Overview" icon="chart-line">
+    Begin your investigation in the **Overview** section of each module to understand overall security posture before diving into details.
+  </Card>
+
+  <Card title="Use Time Context" icon="clock">
+    Always set an appropriate time range for your investigation. Recent incidents require narrow ranges; trend analysis needs wider ranges.
+  </Card>
+
+  <Card title="Pin Important Agents" icon="thumbtack">
+    Use the agent selector to pin critical servers or workstations for focused monitoring.
+  </Card>
+
+  <Card title="Bookmark Useful Views" icon="bookmark">
+    Add frequently used dashboards to your browser bookmarks for quick access.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+Now that you understand the basics, explore these guides:
+
+- [Threat Analysis](/guides/threat-analysis) - Learn threat detection workflows
+- [Compliance Monitoring](/guides/compliance-monitoring) - Track regulatory compliance
+- [Agent Deployment](/guides/agent-deployment) - Deploy and manage agents effectively
+
+## Common Tasks Quick Reference
+
+| Task | Navigation Path |
+|------|----------------|
+| View security events | Security Events > Dashboard |
+| Check agent status | Agents > Overview |
+| Deploy new agent | Agents > Deploy New Agent |
+| Run threat hunt | Threat Hunting > Dashboard |
+| Check vulnerabilities | Vulnerabilities > Dashboard |
+| Review compliance | [Module] > Compliance (e.g., PCI DSS) |
+| Configure server | Server Management > Settings |
+| Manage API | Server Management > API Configuration |
+
+## Getting Help
+
+If you need assistance:
+
+- **Documentation**: [https://documentation.wazuh.com](https://documentation.wazuh.com)
+- **Community Slack**: [Join Wazuh Slack](https://wazuh.com/community/join-us-on-slack/)
+- **Forum**: [Google Groups Forum](https://groups.google.com/forum/#!forum/wazuh)
+- **GitHub**: [Report Issues](https://github.com/wazuh/wazuh-dashboard-plugins)
+
+<Tip>
+  The Wazuh community is active and helpful. Don't hesitate to ask questions on Slack or the forum!
+</Tip>

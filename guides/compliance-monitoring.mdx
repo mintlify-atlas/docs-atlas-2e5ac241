@@ -1,0 +1,836 @@
+---
+title: Compliance Monitoring Guide
+description: Monitor and demonstrate compliance with regulatory standards including PCI DSS, GDPR, HIPAA, NIST 800-53, and TSC using Wazuh Dashboard
+---
+
+## Overview
+
+Compliance monitoring ensures your infrastructure meets regulatory and industry security requirements. Wazuh Dashboard provides comprehensive compliance tracking, reporting, and evidence collection for multiple frameworks.
+
+## Supported Compliance Frameworks
+
+Wazuh Dashboard monitors compliance with:
+
+<CardGroup cols={2}>
+  <Card title="PCI DSS" icon="credit-card">
+    Payment Card Industry Data Security Standard - Requirements for organizations handling credit card data.
+  </Card>
+  
+  <Card title="GDPR" icon="shield-check">
+    General Data Protection Regulation - EU data privacy and protection requirements.
+  </Card>
+  
+  <Card title="HIPAA" icon="hospital">
+    Health Insurance Portability and Accountability Act - Healthcare data protection requirements.
+  </Card>
+  
+  <Card title="NIST 800-53" icon="book">
+    National Institute of Standards and Technology - Security and privacy controls for federal systems.
+  </Card>
+  
+  <Card title="TSC" icon="check-circle">
+    Trust Services Criteria - Framework for security, availability, confidentiality, privacy, and processing integrity.
+  </Card>
+  
+  <Card title="GDPR" icon="scale-balanced">
+    General Data Protection Regulation - European data protection and privacy law.
+  </Card>
+</CardGroup>
+
+## Understanding Compliance Dashboards
+
+### Common Dashboard Elements
+
+All compliance modules share similar structures:
+
+<Accordion title="Requirements Overview">
+  High-level summary showing:
+  
+  - Total requirements monitored
+  - Compliance percentage/score
+  - Requirements by status (passed, failed, not applicable)
+  - Trend over time
+  - Critical violations
+</Accordion>
+
+<Accordion title="Requirements Breakdown">
+  Detailed view of individual requirements:
+  
+  - Requirement ID and description
+  - Control objectives
+  - Current compliance status
+  - Number of events per requirement
+  - Affected agents
+  - Related security events
+</Accordion>
+
+<Accordion title="Top Agents by Violations">
+  Identifies systems with most compliance issues:
+  
+  - Agent names and IDs
+  - Violation counts
+  - Most common requirement failures
+  - Trend analysis
+</Accordion>
+
+<Accordion title="Compliance Events Table">
+  Detailed event listing:
+  
+  - Event timestamp and description
+  - Mapped requirements
+  - Severity and risk level
+  - Affected resources
+  - Remediation guidance
+</Accordion>
+
+## PCI DSS Compliance
+
+### Overview
+
+PCI DSS applies to any organization that stores, processes, or transmits cardholder data. The standard includes 12 requirements across 6 control objectives.
+
+### Accessing PCI DSS Dashboard
+
+1. Navigate to **PCI DSS** in the main menu
+2. Select time range for compliance review
+3. Optionally filter by specific agent or agent group
+
+### Key PCI DSS Requirements Monitored
+
+<Steps>
+  <Step title="Requirement 1: Firewall Configuration">
+    **Control**: Install and maintain firewall configuration to protect cardholder data.
+    
+    **Wazuh Monitors**:
+    - Firewall rule changes
+    - Network configuration modifications
+    - Unauthorized network access attempts
+    
+    **Example Events**:
+    ```
+    rule.pci_dss:"1.1.1" OR rule.pci_dss:"1.2"
+    ```
+  </Step>
+
+  <Step title="Requirement 2: Default Passwords">
+    **Control**: Do not use vendor-supplied defaults for system passwords and security parameters.
+    
+    **Wazuh Monitors**:
+    - Default account usage detection
+    - Weak password configurations
+    - Insecure default settings
+    
+    **Common Violations**:
+    - Default admin accounts still enabled
+    - Unchanged default passwords
+    - Default SNMP community strings
+  </Step>
+
+  <Step title="Requirement 8: User Identification">
+    **Control**: Identify and authenticate access to system components.
+    
+    **Wazuh Monitors**:
+    - Failed authentication attempts
+    - Account creation and deletion
+    - Privileged account usage
+    - Multi-factor authentication status
+    
+    **Search Query**:
+    ```
+    rule.pci_dss:"8.1" OR rule.pci_dss:"8.2" OR rule.pci_dss:"8.3"
+    ```
+  </Step>
+
+  <Step title="Requirement 10: Access Logging">
+    **Control**: Track and monitor all access to network resources and cardholder data.
+    
+    **Wazuh Monitors**:
+    - All user access to cardholder data environment
+    - Administrative actions
+    - Access to audit logs
+    - Failed access attempts
+    
+    **Critical Events**:
+    - Audit log deletion or modification
+    - Logging service failures
+    - Unauthorized access to log files
+  </Step>
+
+  <Step title="Requirement 11: Security Testing">
+    **Control**: Regularly test security systems and processes.
+    
+    **Wazuh Monitors**:
+    - Vulnerability scan results
+    - File integrity monitoring
+    - Security configuration changes
+    - Intrusion detection events
+  </Step>
+</Steps>
+
+### PCI DSS Compliance Workflow
+
+<Steps>
+  <Step title="Daily Monitoring">
+    Review the PCI DSS dashboard daily:
+    
+    1. Check for new violations
+    2. Review failed requirements
+    3. Identify affected systems
+    4. Prioritize remediation
+  </Step>
+
+  <Step title="Investigate Violations">
+    For each violation:
+    
+    1. Click the requirement to see details
+    2. Review related security events
+    3. Identify root cause
+    4. Document findings
+  </Step>
+
+  <Step title="Remediate Issues">
+    Take corrective action:
+    
+    1. Apply security configurations
+    2. Patch vulnerabilities
+    3. Update access controls
+    4. Enhance monitoring rules
+  </Step>
+
+  <Step title="Verify Remediation">
+    Confirm fixes:
+    
+    1. Monitor for recurrence
+    2. Verify compliance status improves
+    3. Update documentation
+    4. Close compliance tickets
+  </Step>
+</Steps>
+
+### Generating PCI DSS Reports
+
+<Note>
+  Regular reporting demonstrates ongoing compliance to auditors and stakeholders.
+</Note>
+
+1. Set appropriate time range (typically quarterly or annually)
+2. Export compliance data:
+   - Requirements summary
+   - Violation details
+   - Trend analysis
+   - Remediation evidence
+3. Include in compliance documentation
+
+## GDPR Compliance
+
+### Overview
+
+GDPR focuses on data protection and privacy for EU citizens. Key principles include lawfulness, fairness, transparency, and data subject rights.
+
+### GDPR Requirements in Wazuh
+
+Wazuh maps security events to GDPR articles:
+
+<Accordion title="Article 32: Security of Processing">
+  **Requirement**: Implement appropriate technical and organizational measures.
+  
+  **Monitored Activities**:
+  - Encryption status and changes
+  - Access control violations
+  - Data breach indicators
+  - System security configurations
+  
+  **Example Search**:
+  ```
+  rule.gdpr:"IV_32"
+  ```
+</Accordion>
+
+<Accordion title="Article 30: Records of Processing">
+  **Requirement**: Maintain records of processing activities.
+  
+  **Monitored Activities**:
+  - Data access logging
+  - Processing activity tracking
+  - Audit trail completeness
+  - Log retention compliance
+</Accordion>
+
+<Accordion title="Article 33: Breach Notification">
+  **Requirement**: Report data breaches within 72 hours.
+  
+  **Monitored Activities**:
+  - Unauthorized data access
+  - Data exfiltration attempts
+  - System compromises
+  - Privilege escalations
+  
+  **Critical Events**: Any event indicating potential personal data exposure.
+</Accordion>
+
+<Accordion title="Article 35: Data Protection Impact Assessment">
+  **Requirement**: Conduct impact assessments for high-risk processing.
+  
+  **Monitored Activities**:
+  - High-risk system changes
+  - New data processing activities
+  - Security control modifications
+  - Privacy control effectiveness
+</Accordion>
+
+### GDPR Breach Detection
+
+Set up alerts for potential GDPR breaches:
+
+```
+rule.gdpr:"IV_32" AND rule.level:>=10
+```
+
+Immediate investigation required for:
+- Unauthorized access to personal data
+- Data exfiltration attempts
+- Encryption failures
+- Access control bypasses
+
+## HIPAA Compliance
+
+### Overview
+
+HIPAA protects Protected Health Information (PHI) in healthcare environments.
+
+### HIPAA Security Rule Monitoring
+
+<Steps>
+  <Step title="Administrative Safeguards">
+    **Wazuh Coverage**:
+    - Security management processes
+    - Assigned security responsibility
+    - Workforce security and training
+    - Access authorization and establishment
+    
+    **Key Events**:
+    - Administrative account usage
+    - Policy violations
+    - Training compliance tracking
+  </Step>
+
+  <Step title="Physical Safeguards">
+    **Wazuh Coverage**:
+    - Facility access controls
+    - Workstation security
+    - Device and media controls
+    
+    **Monitoring**:
+    - Physical access logs
+    - Unauthorized device connections
+    - Media handling violations
+  </Step>
+
+  <Step title="Technical Safeguards">
+    **Wazuh Coverage**:
+    - Access controls (164.312.a.1)
+    - Audit controls (164.312.b)
+    - Integrity controls (164.312.c.1)
+    - Transmission security (164.312.e.1)
+    
+    **Search Query**:
+    ```
+    rule.hipaa:"164.312"
+    ```
+  </Step>
+</Steps>
+
+### PHI Access Monitoring
+
+Critical for HIPAA compliance:
+
+1. **Track all PHI access**:
+   - User identification
+   - Timestamp
+   - Data accessed
+   - Action performed (view, modify, delete)
+
+2. **Monitor for violations**:
+   - Unauthorized access attempts
+   - Access outside normal patterns
+   - Bulk data access
+   - After-hours access
+
+3. **Audit regularly**:
+   - Review access logs monthly
+   - Investigate anomalies
+   - Document findings
+   - Report violations
+
+## NIST 800-53 Compliance
+
+### Overview
+
+NIST 800-53 provides comprehensive security and privacy controls for federal systems and organizations.
+
+### Control Families
+
+Wazuh maps events to NIST control families:
+
+<CardGroup cols={2}>
+  <Card title="AC - Access Control">
+    User authentication, authorization, and account management.
+  </Card>
+  
+  <Card title="AU - Audit and Accountability">
+    Security event logging, monitoring, and audit review.
+  </Card>
+  
+  <Card title="CM - Configuration Management">
+    Baseline configurations, change control, security settings.
+  </Card>
+  
+  <Card title="IA - Identification and Authentication">
+    User and device identification, authentication mechanisms.
+  </Card>
+  
+  <Card title="SI - System and Information Integrity">
+    Malware protection, integrity monitoring, vulnerability management.
+  </Card>
+  
+  <Card title="SC - System and Communications Protection">
+    Network security, encryption, boundary protection.
+  </Card>
+</CardGroup>
+
+### NIST Compliance Dashboard
+
+Navigate to **NIST 800-53** to view:
+
+1. **Control Coverage**: Which controls are monitored
+2. **Compliance Status**: Current compliance levels per control
+3. **Top Violations**: Most frequently failed controls
+4. **Control Effectiveness**: Trend analysis over time
+
+### Example: Implementing AC-2 (Account Management)
+
+<Accordion title="AC-2: Account Management Requirements">
+  **Control Description**: Organizations must manage information system accounts.
+  
+  **Wazuh Implementation**:
+  
+  1. **Monitor account creation**:
+     ```
+     rule.nist_800_53:"AC.2" AND rule.groups:"account_changed"
+     ```
+  
+  2. **Track account modifications**:
+     - Password changes
+     - Group membership changes
+     - Permission modifications
+  
+  3. **Detect account misuse**:
+     - Disabled accounts being used
+     - Shared account access
+     - Privileged account abuse
+  
+  4. **Review regularly**:
+     - Weekly account status review
+     - Quarterly access recertification
+     - Annual compliance assessment
+</Accordion>
+
+## TSC (Trust Services Criteria)
+
+### Overview
+
+TSC framework covers five principles:
+
+1. **Security**: Protection against unauthorized access
+2. **Availability**: System availability for operation and use
+3. **Processing Integrity**: Complete, valid, accurate, timely processing
+4. **Confidentiality**: Protection of confidential information
+5. **Privacy**: Collection, use, retention, disclosure, and disposal of personal information
+
+### TSC Monitoring in Wazuh
+
+<Accordion title="Security (CC6)">
+  **Common Criteria 6**: Logical and physical access controls
+  
+  **Wazuh Monitors**:
+  - Authentication events
+  - Authorization violations
+  - Network access controls
+  - System access logging
+  
+  **Key Metrics**:
+  - Failed login attempts
+  - Unauthorized access attempts
+  - Privilege escalations
+</Accordion>
+
+<Accordion title="Availability (A1)">
+  **Availability Criteria**: System availability and recovery
+  
+  **Wazuh Monitors**:
+  - Service availability
+  - System resource usage
+  - Backup completion status
+  - Disaster recovery capabilities
+</Accordion>
+
+<Accordion title="Confidentiality (C1)">
+  **Confidentiality Criteria**: Protection of confidential data
+  
+  **Wazuh Monitors**:
+  - Data access controls
+  - Encryption status
+  - Data transmission security
+  - Confidential data handling
+</Accordion>
+
+## Security Configuration Assessment (SCA)
+
+### Overview
+
+SCA provides automated configuration compliance scanning based on security benchmarks.
+
+### Accessing SCA
+
+1. Navigate to **Security Configuration Assessment**
+2. Select an agent or view all agents
+3. Choose a security policy
+
+### SCA Policy Structure
+
+<Steps>
+  <Step title="Policy Selection">
+    SCA includes policies for:
+    
+    - **CIS Benchmarks**: Industry-standard security configurations
+    - **Operating Systems**: Linux, Windows, macOS
+    - **Applications**: Web servers, databases, containers
+    - **Compliance**: PCI DSS, HIPAA, NIST configurations
+  </Step>
+
+  <Step title="Check Results">
+    Each policy contains checks with results:
+    
+    - **Passed**: Configuration meets requirement
+    - **Failed**: Configuration does not meet requirement
+    - **Not Applicable**: Check doesn't apply to this system
+    
+    **Score Calculation**: (Passed / (Passed + Failed)) × 100
+  </Step>
+
+  <Step title="Check Details">
+    Click a check to view:
+    
+    - Requirement description
+    - Rationale
+    - Remediation steps
+    - Compliance mappings
+    - Current configuration
+  </Step>
+
+  <Step title="Remediation">
+    For failed checks:
+    
+    1. Review remediation guidance
+    2. Test changes in non-production
+    3. Apply configuration changes
+    4. Wait for next SCA scan
+    5. Verify check now passes
+  </Step>
+</Steps>
+
+### SCA Best Practices
+
+<Accordion title="Baseline Configuration">
+  Establish approved baseline:
+  
+  1. Run SCA scans on reference systems
+  2. Document intentional deviations
+  3. Mark expected failures as exceptions
+  4. Use baselines for new deployments
+</Accordion>
+
+<Accordion title="Regular Scanning">
+  Configure SCA scan frequency:
+  
+  - **Daily**: Production systems and critical infrastructure
+  - **Weekly**: Development and test environments
+  - **On-demand**: After configuration changes
+</Accordion>
+
+<Accordion title="Prioritize Remediation">
+  Focus on:
+  
+  1. Critical security controls first
+  2. Systems with most failures
+  3. Compliance-required configurations
+  4. Recently introduced failures
+</Accordion>
+
+<Accordion title="Track Improvement">
+  Monitor SCA scores over time:
+  
+  - Set target compliance percentages
+  - Track score trends
+  - Report on improvement
+  - Identify regression
+</Accordion>
+
+## Compliance Reporting
+
+### Report Types
+
+<CardGroup cols={2}>
+  <Card title="Executive Summary">
+    High-level compliance status for leadership and auditors.
+  </Card>
+  
+  <Card title="Detailed Findings">
+    Complete violation list with evidence and remediation.
+  </Card>
+  
+  <Card title="Trend Analysis">
+    Compliance posture over time showing improvement or decline.
+  </Card>
+  
+  <Card title="Audit Evidence">
+    Specific events and configurations demonstrating controls.
+  </Card>
+</CardGroup>
+
+### Creating Compliance Reports
+
+<Steps>
+  <Step title="Define Scope">
+    Determine report parameters:
+    
+    - Compliance framework
+    - Time period (month, quarter, year)
+    - Systems included
+    - Requirements covered
+  </Step>
+
+  <Step title="Gather Data">
+    From the compliance dashboard:
+    
+    1. Set time range
+    2. Apply agent filters if needed
+    3. Export requirement status
+    4. Export violation details
+    5. Capture screenshots of key visualizations
+  </Step>
+
+  <Step title="Analyze Results">
+    Summarize findings:
+    
+    - Overall compliance percentage
+    - Top violations
+    - Most affected systems
+    - Trend compared to previous period
+    - Critical issues requiring attention
+  </Step>
+
+  <Step title="Document Remediation">
+    For each violation:
+    
+    - Description and impact
+    - Root cause analysis
+    - Corrective actions taken
+    - Preventive measures implemented
+    - Evidence of resolution
+  </Step>
+
+  <Step title="Present Findings">
+    Format report for audience:
+    
+    - Executive: High-level summary, trends, risks
+    - Technical: Detailed findings, remediation steps
+    - Auditors: Evidence, controls, testing results
+  </Step>
+</Steps>
+
+## Audit Preparation
+
+### Pre-Audit Checklist
+
+<Steps>
+  <Step title="Verify Coverage">
+    Ensure all systems are monitored:
+    
+    - [ ] All agents active and reporting
+    - [ ] Compliance modules enabled
+    - [ ] Index patterns configured
+    - [ ] Data retention meets requirements
+  </Step>
+
+  <Step title="Review Compliance Status">
+    Check current posture:
+    
+    - [ ] Review compliance dashboards
+    - [ ] Address critical violations
+    - [ ] Document exceptions
+    - [ ] Update remediation status
+  </Step>
+
+  <Step title="Prepare Evidence">
+    Gather documentation:
+    
+    - [ ] Compliance reports
+    - [ ] SCA scan results
+    - [ ] Violation remediation records
+    - [ ] Change management documentation
+    - [ ] Incident response records
+  </Step>
+
+  <Step title="Test Audit Queries">
+    Verify you can demonstrate:
+    
+    - [ ] All access is logged
+    - [ ] Failed access attempts are detected
+    - [ ] Configuration changes are tracked
+    - [ ] Security events are monitored
+    - [ ] Incidents are investigated
+  </Step>
+</Steps>
+
+### Common Auditor Requests
+
+<Accordion title="Demonstrate Access Logging">
+  Show comprehensive access tracking:
+  
+  ```
+  rule.groups:"authentication" OR rule.groups:"access"
+  ```
+  
+  Filter by specific timeframe and system as requested.
+</Accordion>
+
+<Accordion title="Show Failed Access Attempts">
+  Evidence of access control enforcement:
+  
+  ```
+  rule.groups:"authentication_failed"
+  ```
+  
+  Demonstrate detection and alerting on violations.
+</Accordion>
+
+<Accordion title="Prove Configuration Management">
+  File integrity and configuration monitoring:
+  
+  Navigate to **File Integrity Monitoring** and show:
+  - Monitored files and directories
+  - Change detection
+  - Change approval process
+  - Rollback capabilities
+</Accordion>
+
+<Accordion title="Vulnerability Management Process">
+  Show systematic vulnerability handling:
+  
+  1. Navigate to **Vulnerability Detection**
+  2. Show scan frequency and coverage
+  3. Demonstrate risk prioritization
+  4. Show remediation tracking
+  5. Prove patching timelines
+</Accordion>
+
+## Continuous Compliance
+
+### Maintaining Compliance
+
+<CardGroup cols={2}>
+  <Card title="Daily Reviews">
+    - Check compliance dashboards
+    - Review new violations
+    - Verify agent status
+    - Monitor critical systems
+  </Card>
+  
+  <Card title="Weekly Analysis">
+    - Review compliance trends
+    - Update remediation tracking
+    - Test key controls
+    - Update documentation
+  </Card>
+  
+  <Card title="Monthly Reporting">
+    - Generate compliance reports
+    - Executive briefings
+    - Exception reviews
+    - Policy updates
+  </Card>
+  
+  <Card title="Quarterly Assessments">
+    - Comprehensive compliance review
+    - Gap analysis
+    - Control effectiveness testing
+    - Audit preparation
+  </Card>
+</CardGroup>
+
+### Automation Opportunities
+
+- **Automated Remediation**: Fix common misconfigurations automatically
+- **Alert Integration**: Send compliance violations to ticketing systems
+- **Scheduled Reports**: Generate and distribute reports automatically
+- **Dashboard Monitoring**: Alert on compliance score degradation
+
+## Tips and Best Practices
+
+<Accordion title="Understand Your Requirements">
+  Different frameworks have different priorities:
+  
+  - PCI DSS: Focus on cardholder data protection
+  - HIPAA: Emphasize PHI access controls and encryption
+  - GDPR: Prioritize data subject rights and breach detection
+  - NIST: Comprehensive controls across all security domains
+</Accordion>
+
+<Accordion title="Map Controls to Multiple Frameworks">
+  Many controls satisfy multiple frameworks:
+  
+  - Access logging (PCI DSS 10, HIPAA 164.312.b, GDPR Article 30)
+  - Encryption (PCI DSS 3, HIPAA 164.312.a, GDPR Article 32)
+  - Vulnerability management (PCI DSS 6, NIST SI-2)
+  
+  Maximize efficiency by implementing controls that provide broad coverage.
+</Accordion>
+
+<Accordion title="Document Everything">
+  Maintain thorough documentation:
+  
+  - Compliance policies and procedures
+  - Control implementation details
+  - Exception approvals and justifications
+  - Remediation activities and timelines
+  - Testing and validation results
+</Accordion>
+
+<Accordion title="Regular Testing">
+  Don't wait for audits:
+  
+  - Conduct internal compliance reviews
+  - Test controls regularly
+  - Perform gap assessments
+  - Update configurations proactively
+</Accordion>
+
+<Accordion title="Stakeholder Communication">
+  Keep stakeholders informed:
+  
+  - Regular compliance status updates
+  - Immediate notification of critical violations
+  - Trend reporting and analysis
+  - Audit readiness status
+</Accordion>
+
+## Next Steps
+
+- Review [Threat Analysis](/guides/threat-analysis) for security event investigation
+- Check [Agent Deployment](/guides/agent-deployment) to expand monitoring coverage
+- See [Getting Started](/guides/getting-started) for dashboard navigation basics
+
+<Tip>
+  Compliance is an ongoing process, not a one-time achievement. Regular monitoring, continuous improvement, and proactive remediation are essential for maintaining compliance.
+</Tip>

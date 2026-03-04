@@ -1,0 +1,387 @@
+---
+title: API Console
+description: Interactive console for testing Wazuh API endpoints
+---
+
+The API Console provides an interactive interface for testing and exploring Wazuh API endpoints directly from the dashboard. It's accessible through the Settings page under the API section.
+
+## Accessing the API Console
+
+Navigate to **Settings > API** in the Wazuh Dashboard to access the API console interface.
+
+<Steps>
+  <Step title="Navigate to Settings">
+    Click on the Wazuh icon and select **Settings** from the menu
+  </Step>
+  <Step title="Select API Tab">
+    Click on the **API** tab to view configured API connections
+  </Step>
+  <Step title="Open Console">
+    Select an API host and open the console interface
+  </Step>
+</Steps>
+
+## Making API Requests
+
+The console supports all standard HTTP methods used by the Wazuh API:
+
+### GET Requests
+
+Retrieve information from the Wazuh API:
+
+```json
+GET /agents
+```
+
+With query parameters:
+
+```json
+GET /agents?limit=10&offset=0&sort=+id
+```
+
+### POST Requests
+
+Create resources or perform actions:
+
+```json
+POST /agents
+{
+  "name": "new-agent",
+  "ip": "192.168.1.100"
+}
+```
+
+### PUT Requests
+
+Update existing resources:
+
+```json
+PUT /agents/001/group/webservers
+```
+
+### DELETE Requests
+
+Remove resources:
+
+```json
+DELETE /agents?agents_list=001,002&status=never_connected
+```
+
+## Request Format
+
+Requests in the console follow this format:
+
+```
+<METHOD> <PATH>
+<BODY (optional)>
+```
+
+<ParamField path="METHOD" type="string" required>
+  HTTP method: GET, POST, PUT, DELETE, PATCH
+</ParamField>
+
+<ParamField path="PATH" type="string" required>
+  API endpoint path, starting with `/`. Query parameters can be included.
+</ParamField>
+
+<ParamField path="BODY" type="object">
+  JSON request body for POST, PUT, and PATCH requests
+</ParamField>
+
+## Response Format
+
+The console displays responses in a formatted JSON view:
+
+```json
+{
+  "data": {
+    "affected_items": [
+      {
+        "id": "001",
+        "name": "agent-001",
+        "status": "active"
+      }
+    ],
+    "total_affected_items": 1,
+    "total_failed_items": 0,
+    "failed_items": []
+  },
+  "message": "All selected agents were returned",
+  "error": 0
+}
+```
+
+<ResponseField name="data" type="object">
+  The main response data containing affected items and metadata
+  
+  <Expandable title="properties">
+    <ResponseField name="affected_items" type="array">
+      Array of resources affected by the request
+    </ResponseField>
+    
+    <ResponseField name="total_affected_items" type="number">
+      Count of successfully processed items
+    </ResponseField>
+    
+    <ResponseField name="total_failed_items" type="number">
+      Count of items that failed processing
+    </ResponseField>
+    
+    <ResponseField name="failed_items" type="array">
+      Array of items that encountered errors
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable description of the response
+</ResponseField>
+
+<ResponseField name="error" type="number">
+  Error code (0 indicates success)
+</ResponseField>
+
+## Common Endpoints
+
+Here are some frequently used endpoints you can test in the console:
+
+### Agent Management
+
+```json
+# List all agents
+GET /agents
+
+# Get specific agent details
+GET /agents?agents_list=001
+
+# Get agent summary by status
+GET /agents/summary/status
+
+# Restart an agent
+PUT /agents/001/restart
+```
+
+### Manager Information
+
+```json
+# Get manager status
+GET /manager/status
+
+# Get manager configuration
+GET /manager/configuration
+
+# Get manager logs summary
+GET /manager/logs/summary
+```
+
+### Rules and Decoders
+
+```json
+# List rules
+GET /rules
+
+# Get specific rule
+GET /rules?rule_ids=1002
+
+# List decoders
+GET /decoders
+
+# Get decoder files
+GET /decoders/files
+```
+
+### Security Configuration Assessment
+
+```json
+# Get SCA checks for an agent
+GET /sca/001
+
+# Get SCA check details
+GET /sca/001/checks/1000
+```
+
+## Features
+
+### Auto-completion
+
+The console provides intelligent auto-completion for:
+- API endpoint paths
+- HTTP methods
+- Common query parameters
+- Request body schemas
+
+### Request History
+
+Access previously executed requests from the history panel:
+
+<Steps>
+  <Step title="View History">
+    Click the history icon to view recent requests
+  </Step>
+  <Step title="Reuse Request">
+    Click on a previous request to load it into the console
+  </Step>
+  <Step title="Clear History">
+    Use the clear button to remove all history entries
+  </Step>
+</Steps>
+
+### Multi-host Support
+
+Switch between different configured API hosts:
+
+1. Select the API host from the dropdown
+2. The console automatically uses the selected host's credentials
+3. All requests are sent to the selected host
+
+## Error Handling
+
+The console displays detailed error information when requests fail:
+
+```json
+{
+  "data": {
+    "title": "Permission Denied",
+    "detail": "Permission denied: Resource type: agent:id"
+  },
+  "message": "Permission denied",
+  "error": 4000
+}
+```
+
+### Common Error Codes
+
+<ResponseField name="1000" type="error">
+  Wazuh API internal error
+</ResponseField>
+
+<ResponseField name="2000" type="error">
+  Wazuh API error (invalid request)
+</ResponseField>
+
+<ResponseField name="4000" type="error">
+  Permission denied
+</ResponseField>
+
+<ResponseField name="6000" type="error">
+  Wazuh daemon error
+</ResponseField>
+
+## Programmatic Usage
+
+While the console is designed for interactive use, you can also make programmatic API requests:
+
+### Client-Side (Public Plugin)
+
+```typescript
+import { WzRequest } from '../../react-services';
+
+// GET request
+const response = await WzRequest.apiReq(
+  'GET',
+  '/agents/summary/status',
+  {}
+);
+
+// POST request with body
+const createResponse = await WzRequest.apiReq(
+  'POST',
+  '/agents',
+  {
+    name: 'new-agent',
+    ip: '192.168.1.100'
+  }
+);
+```
+
+### Server-Side (Server Plugin)
+
+```typescript
+// In a route handler
+router.post(
+  {
+    path: '/api/request',
+    validate: {
+      body: schema.object({
+        method: schema.string(),
+        path: schema.string(),
+        body: schema.any(),
+      }),
+    },
+  },
+  async (context, request, response) => {
+    const { method, path, body } = request.body;
+    
+    const result = await context.wazuh_core.api.client.asCurrentUser.request(
+      method,
+      path,
+      body,
+      { apiHostID: 'default' }
+    );
+    
+    return response.ok({ body: result });
+  }
+);
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use Query Parameters for Filtering">
+    Instead of fetching all data and filtering client-side, use query parameters:
+    
+    ```json
+    # Good
+    GET /agents?status=active&limit=50
+    
+    # Avoid
+    GET /agents
+    ```
+  </Accordion>
+  
+  <Accordion title="Handle Pagination">
+    For large datasets, use offset and limit:
+    
+    ```json
+    GET /agents?offset=0&limit=500
+    GET /agents?offset=500&limit=500
+    ```
+  </Accordion>
+  
+  <Accordion title="Check Permissions First">
+    Verify user permissions before attempting operations:
+    
+    ```json
+    GET /security/user/me
+    ```
+  </Accordion>
+  
+  <Accordion title="Use Specific Queries">
+    Query specific resources instead of retrieving all:
+    
+    ```json
+    # Good
+    GET /agents?agents_list=001,002,003
+    
+    # Less efficient
+    GET /agents
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Wazuh API Reference" icon="book" href="https://documentation.wazuh.com/current/user-manual/api/reference.html">
+    Official Wazuh API documentation
+  </Card>
+  <Card title="Server Routes" icon="server" href="/api/main-plugin#server-routes">
+    Dashboard plugin API endpoints
+  </Card>
+  <Card title="Authentication" icon="lock" href="/customize/security/authentication">
+    API authentication methods
+  </Card>
+  <Card title="RBAC" icon="shield" href="/customize/security/rbac">
+    Role-based access control
+  </Card>
+</CardGroup>

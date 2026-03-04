@@ -1,122 +1,182 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Wazuh Dashboard Plugins",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#04abe4",
+    "light": "#62cae7",
+    "dark": "#040404"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/1d673437-96b5-4a06-b3fb-b1dada3a1d56.png",
+  "logo": {
+    "light": "https://media.brand.dev/431fe9e4-2344-40d8-922b-d8f60f0dde62.svg",
+    "dark": "https://media.brand.dev/431fe9e4-2344-40d8-922b-d8f60f0dde62.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/wazuh/wazuh-dashboard-plugins"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/wazuh/wazuh-dashboard-plugins",
+      "website": "https://wazuh.com",
+      "slack": "https://wazuh.com/community/join-us-on-slack/"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
+              "installation",
               "quickstart",
-              "development"
+              "compatibility"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/architecture",
+              "concepts/plugins",
+              "concepts/security-modules",
+              "concepts/data-sources"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Security Modules",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "modules/threat-hunting",
+              "modules/file-integrity-monitoring",
+              "modules/malware-detection",
+              "modules/vulnerability-detection",
+              "modules/system-auditing",
+              "modules/configuration-assessment"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Compliance",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "compliance/overview",
+              "compliance/pci-dss",
+              "compliance/gdpr",
+              "compliance/hipaa",
+              "compliance/nist-800-53",
+              "compliance/tsc"
+            ]
+          },
+          {
+            "group": "Cloud Integrations",
+            "pages": [
+              "cloud/overview",
+              "cloud/amazon-web-services",
+              "cloud/google-cloud",
+              "cloud/office365",
+              "cloud/microsoft-graph",
+              "cloud/github",
+              "cloud/docker"
+            ]
+          },
+          {
+            "group": "Agent Management",
+            "pages": [
+              "agents/overview",
+              "agents/deployment",
+              "agents/monitoring",
+              "agents/configuration",
+              "agents/system-inventory"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/authentication",
+              "configuration/single-sign-on",
+              "configuration/custom-branding",
+              "configuration/notifications-alerting",
+              "configuration/health-check"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/building",
+              "development/testing",
+              "development/contributing"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Overview",
             "pages": [
-              "api-reference/introduction"
+              "api/overview",
+              "api/console"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Plugin APIs",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/main-plugin",
+              "api/wazuh-core",
+              "api/wazuh-check-updates"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/components/agents",
+              "api/components/overview",
+              "api/components/management",
+              "api/components/security",
+              "api/components/settings"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "User Guides",
+            "pages": [
+              "guides/getting-started",
+              "guides/threat-analysis",
+              "guides/compliance-monitoring",
+              "guides/agent-deployment"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "guides/migration-4x-5x",
+              "guides/upgrade",
+              "guides/backup-restore",
+              "guides/performance-tuning",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "guides/custom-dashboards",
+              "guides/external-integrations",
+              "guides/mitre-attack-mapping",
+              "guides/security-hardening"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

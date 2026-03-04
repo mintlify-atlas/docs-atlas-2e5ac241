@@ -1,0 +1,748 @@
+---
+title: Data Sources and Index Patterns
+description: Understanding data organization, index patterns, and data sources in Wazuh Dashboard Plugins
+---
+
+## Overview
+
+Wazuh Dashboard Plugins organize security data into specialized index patterns optimized for different types of events and states. This structured approach enables efficient querying, visualization, and analysis of security telemetry.
+
+## Index Pattern Architecture
+
+Data is organized into three primary categories:
+
+<CardGroup cols={3}>
+  <Card title="Events" icon="bolt" color="yellow">
+    Real-time security events with timestamps, categorized by event type
+  </Card>
+  <Card title="States" icon="database" color="blue">
+    Current state snapshots of system inventories, vulnerabilities, and configurations
+  </Card>
+  <Card title="Operational" icon="chart-line" color="green">
+    Monitoring data and statistics for agents and servers
+  </Card>
+</CardGroup>
+
+## Index Pattern Types
+
+From `constants.ts:19-108`:
+
+### Events Index Patterns
+
+Events represent time-series security data with the `@timestamp` field.
+
+<Tabs>
+  <Tab title="Primary Events">
+    **Pattern:** `wazuh-events*`  
+    **Type:** `events`  
+    **Time Field:** `@timestamp`  
+    **Health Check:** `index-pattern:events`
+
+    The main index pattern that aggregates all event types. Used for cross-category searches and general event exploration.
+
+    ```typescript
+    // From constants.ts:19-21
+    export const WAZUH_INDEX_TYPE_EVENTS = 'events';
+    export const WAZUH_EVENTS_PATTERN = 'wazuh-events*';
+    ```
+
+    **Required Fields:**
+    ```typescript
+    // From constants.ts:920-925
+    export const INDEX_PATTERN_EVENTS_REQUIRED_FIELDS = [
+      FIELD_TIMESTAMP,                  // '@timestamp'
+      'wazuh.integration.decoders',
+      'wazuh.cluster.node',
+      'wazuh.agent.id',
+    ];
+    ```
+  </Tab>
+  <Tab title="System Activity">
+    **Pattern:** `wazuh-events-v5-system-activity*`  
+    **Health Check:** `index-pattern:events-system-activity`
+
+    System-level events including:
+    - Process creation/termination
+    - System calls
+    - Kernel events
+    - Service state changes
+
+    **Known Fields:** Defined in `common/known-fields/events-system-activity.json`
+  </Tab>
+  <Tab title="Security Events">
+    **Pattern:** `wazuh-events-v5-security*`  
+    **Health Check:** `index-pattern:events-security`
+
+    Security-focused events:
+    - Authentication attempts
+    - Authorization failures
+    - Security violations
+    - Intrusion detection alerts
+
+    **Known Fields:** Defined in `common/known-fields/events-security.json`
+  </Tab>
+  <Tab title="Access Management">
+    **Pattern:** `wazuh-events-v5-access-management*`  
+    **Health Check:** `index-pattern:events-access-management`
+
+    User and access control events:
+    - Login/logout events
+    - Permission changes
+    - Role assignments
+    - Access policy modifications
+
+    **Known Fields:** Defined in `common/known-fields/events-access-management.json`
+  </Tab>
+  <Tab title="Applications">
+    **Pattern:** `wazuh-events-v5-applications*`  
+    **Health Check:** `index-pattern:events-applications`
+
+    Application-specific events:
+    - Application logs
+    - Software errors
+    - Application state changes
+
+    **Known Fields:** Defined in `common/known-fields/events-applications.json`
+  </Tab>
+  <Tab title="Network Activity">
+    **Pattern:** `wazuh-events-v5-network-activity*`  
+    **Health Check:** `index-pattern:events-network-activity`
+
+    Network-related events:
+    - Connection attempts
+    - Firewall events
+    - Network traffic patterns
+    - Port scans
+
+    **Known Fields:** Defined in `common/known-fields/events-network-activity.json`
+  </Tab>
+  <Tab title="Other Events">
+    **Pattern:** `wazuh-events-v5-other*`  
+    **Health Check:** `index-pattern:events-other`
+
+    Miscellaneous and uncategorized events.
+
+    **Known Fields:** Defined in `common/known-fields/events-other.json`
+  </Tab>
+</Tabs>
+
+### Cloud Services Events
+
+Specialized event patterns for cloud provider monitoring:
+
+<AccordionGroup>
+  <Accordion title="Generic Cloud Services" icon="cloud">
+    **Pattern:** `wazuh-events-v5-cloud-services*`  
+    **Health Check:** `index-pattern:events-cloud-services`
+
+    Aggregated cloud service events across all providers.
+
+    **Known Fields:** `common/known-fields/events-cloud-services.json`
+  </Accordion>
+  <Accordion title="AWS" icon="aws">
+    **Pattern:** `wazuh-events-v5-cloud-services-aws*`  
+    **Health Check:** `index-pattern:events-cloud-services-aws`
+
+    Amazon Web Services specific events:
+    - CloudTrail API calls
+    - GuardDuty findings
+    - Config changes
+    - VPC Flow Logs
+
+    ```typescript
+    // From constants.ts:140-142
+    export const WAZUH_EVENTS_CLOUD_SERVICES_AWS_PATTERN =
+      'wazuh-events-v5-cloud-services-aws*';
+    ```
+
+    **Known Fields:** `common/known-fields/events-cloud-services-aws.json`
+  </Accordion>
+  <Accordion title="Azure" icon="microsoft">
+    **Pattern:** `wazuh-events-v5-cloud-services-azure*`  
+    **Health Check:** `index-pattern:events-cloud-services-azure`
+
+    Microsoft Azure events:
+    - Azure AD logs
+    - Activity logs
+    - Security Center alerts
+
+    **Known Fields:** `common/known-fields/events-cloud-services-azure.json`
+  </Accordion>
+  <Accordion title="GCP" icon="google">
+    **Pattern:** `wazuh-events-v5-cloud-services-gcp*`  
+    **Health Check:** `index-pattern:events-cloud-services-gcp`
+
+    Google Cloud Platform events:
+    - Cloud Audit Logs
+    - Security Command Center
+    - IAM policy changes
+
+    **Known Fields:** `common/known-fields/events-cloud-services-gcp.json`
+  </Accordion>
+</AccordionGroup>
+
+### States Index Patterns
+
+States represent current snapshots of system configurations and inventories (no time field).
+
+<Tabs>
+  <Tab title="Vulnerabilities">
+    **Pattern:** `wazuh-states-vulnerabilities*`  
+    **Type:** `states-vulnerabilities`  
+    **Health Check:** `index-pattern:states-vulnerabilities`
+
+    Current vulnerability state of systems:
+    - Detected CVEs
+    - Affected packages
+    - Severity scores (CVSS)
+    - Fix availability
+
+    ```typescript
+    // From constants.ts:32-34
+    export const WAZUH_VULNERABILITIES_PATTERN = 'wazuh-states-vulnerabilities*';
+    export const WAZUH_INDEX_TYPE_VULNERABILITIES = 'vulnerabilities';
+    export const VULNERABILITY_IMPLICIT_CLUSTER_MODE_FILTER = 'wazuh.cluster.name';
+    ```
+
+    **Known Fields:** `common/known-fields/states-vulnerabilities.json`
+  </Tab>
+  <Tab title="File Integrity Monitoring">
+    **FIM Files:**  
+    **Pattern:** `wazuh-states-fim-files*`  
+    **Type:** `states-fim-files`  
+    **Health Check:** `index-pattern:states-fim-files`
+
+    Current state of monitored files:
+    - File hashes (MD5, SHA1, SHA256)
+    - Permissions and ownership
+    - File size and timestamps
+
+    **Field Formatting:**
+    ```typescript
+    mapFieldsFormat({
+      'file.size': 'bytes',
+    })
+    ```
+
+    **FIM Registry Keys (Windows):**  
+    **Pattern:** `wazuh-states-fim-registry-keys*`  
+    **Health Check:** `index-pattern:states-fim-registry-keys`
+
+    **FIM Registry Values (Windows):**  
+    **Pattern:** `wazuh-states-fim-registry-values*`  
+    **Health Check:** `index-pattern:states-fim-registry-values`
+
+    **Field Formatting:**
+    ```typescript
+    mapFieldsFormat({
+      'registry.size': 'bytes',
+    })
+    ```
+
+    ```typescript
+    // From constants.ts:86-91
+    export const WAZUH_FIM_PATTERN = 'wazuh-states-fim*';
+    export const WAZUH_FIM_FILES_PATTERN = 'wazuh-states-fim-files*';
+    export const WAZUH_FIM_REGISTRY_KEYS_PATTERN = 'wazuh-states-fim-registry-keys*';
+    export const WAZUH_FIM_REGISTRY_VALUES_PATTERN = 'wazuh-states-fim-registry-values*';
+    ```
+  </Tab>
+  <Tab title="Security Configuration Assessment">
+    **Pattern:** `wazuh-states-sca*`  
+    **Type:** `states-sca`  
+    **Health Check:** `index-pattern:states-sca`
+
+    Current SCA policy compliance state:
+    - Policy scan results
+    - Passed/failed checks
+    - Check descriptions and rationales
+    - Remediation guidance
+
+    ```typescript
+    // From constants.ts:94
+    export const WAZUH_SCA_PATTERN = 'wazuh-states-sca*';
+    ```
+
+    **Known Fields:** `common/known-fields/states-sca.json`
+  </Tab>
+  <Tab title="IT Hygiene (Inventory)">
+    **Base Pattern:** `wazuh-states-inventory*`  
+    **Type:** `states-inventory`  
+    **Health Check:** `index-pattern:states-inventory`
+
+    System inventory aggregation across all categories.
+
+    **Specialized Inventory Patterns:**
+
+    | Pattern | Type | Health Check |
+    |---------|------|-------------|
+    | `wazuh-states-inventory-system*` | `states-inventory-system` | `index-pattern:states-inventory-system` |
+    | `wazuh-states-inventory-hardware*` | `states-inventory-hardware` | `index-pattern:states-inventory-hardware` |
+    | `wazuh-states-inventory-networks*` | `states-inventory-networks` | `index-pattern:states-inventory-networks` |
+    | `wazuh-states-inventory-packages*` | `states-inventory-packages` | `index-pattern:states-inventory-packages` |
+    | `wazuh-states-inventory-ports*` | `states-inventory-ports` | `index-pattern:states-inventory-ports` |
+    | `wazuh-states-inventory-processes*` | `states-inventory-processes` | `index-pattern:states-inventory-processes` |
+    | `wazuh-states-inventory-protocols*` | `states-inventory-protocols` | `index-pattern:states-inventory-protocols` |
+    | `wazuh-states-inventory-users*` | `states-inventory-users` | `index-pattern:states-inventory-users` |
+    | `wazuh-states-inventory-groups*` | `states-inventory-groups` | `index-pattern:states-inventory-groups` |
+    | `wazuh-states-inventory-services*` | `states-inventory-services` | `index-pattern:states-inventory-services` |
+    | `wazuh-states-inventory-interfaces*` | `states-inventory-interfaces` | `index-pattern:states-inventory-interfaces` |
+    | `wazuh-states-inventory-hotfixes*` | `states-inventory-hotfixes` | `index-pattern:states-inventory-hotfixes` |
+    | `wazuh-states-inventory-browser-extensions*` | `states-inventory-browser-extensions` | `index-pattern:states-inventory-browser-extensions` |
+
+    **Common Field Formats:**
+    ```typescript
+    mapFieldsFormat({
+      'destination.port': 'integer',
+      'host.memory.free': 'bytes',
+      'host.memory.total': 'bytes',
+      'host.memory.used': 'bytes',
+      'host.memory.usage': 'percent',
+      'host.network.egress.bytes': 'bytes',
+      'host.network.ingress.bytes': 'bytes',
+      'package.size': 'bytes',
+      'process.parent.pid': 'integer',
+      'process.pid': 'integer',
+      'source.port': 'integer',
+    })
+    ```
+  </Tab>
+</Tabs>
+
+### Operational Index Patterns
+
+<Tabs>
+  <Tab title="Agent Monitoring">
+    **Pattern:** `wazuh-monitoring*`  
+    **Type:** `monitoring`  
+    **Time Field:** `timestamp`  
+    **Health Check:** `index-pattern:monitoring`
+
+    Agent status and metrics:
+    - Agent connectivity status
+    - Last keep-alive timestamp
+    - Agent version information
+    - Configuration sync status
+
+    ```typescript
+    // From constants.ts:24-25
+    export const WAZUH_INDEX_TYPE_MONITORING = 'monitoring';
+    export const WAZUH_MONITORING_PATTERN = 'wazuh-monitoring*';
+    ```
+
+    **Known Fields:** `common/known-fields/monitoring.json`
+  </Tab>
+  <Tab title="Server Statistics">
+    **Pattern:** `wazuh-statistics*`  
+    **Type:** `statistics`  
+    **Time Field:** `timestamp`  
+    **Health Check:** `index-pattern:statistics`
+
+    Wazuh server performance metrics:
+    - Event processing rates
+    - Queue sizes
+    - Resource utilization
+    - Cluster statistics
+
+    ```typescript
+    // From constants.ts:28-29
+    export const WAZUH_INDEX_TYPE_STATISTICS = 'statistics';
+    export const WAZUH_STATISTICS_PATTERN = 'wazuh-statistics*';
+    ```
+
+    **Known Fields:** `common/known-fields/statistics.json`
+  </Tab>
+</Tabs>
+
+## Index Pattern Initialization
+
+The server plugin registers health checks to ensure all index patterns exist during startup.
+
+### Health Check Registration
+
+From `plugins/main/server/plugin.ts`:
+
+```typescript
+core.healthCheck.register(
+  initializationTaskCreatorIndexPattern({
+    services: plugins.wazuhCore,
+    taskName: HEALTH_CHECK_TASK_INDEX_PATTERN_VULNERABILITIES_STATES,
+    indexPatternID: WAZUH_VULNERABILITIES_PATTERN,
+    options: {
+      fieldsNoIndices: IndexPatternVulnerabilitiesKnownFields,
+    },
+  })
+);
+```
+
+### Index Pattern Options
+
+<ParamField path="taskName" type="string" required>
+  Unique identifier for the health check task
+</ParamField>
+
+<ParamField path="indexPatternID" type="string" required>
+  The index pattern string (e.g., `wazuh-events*`)
+</ParamField>
+
+<ParamField path="options.savedObjectOverwrite" type="object">
+  Saved object properties to set/override
+</ParamField>
+
+<ParamField path="options.hasTimeFieldName" type="boolean" default="false">
+  Whether the index pattern has a time field
+</ParamField>
+
+<ParamField path="options.fieldsNoIndices" type="array">
+  Known field definitions when indices don't exist yet
+</ParamField>
+
+<ParamField path="options.checkDefaultIndexPattern" type="boolean" default="false">
+  Whether this should be the default index pattern
+</ParamField>
+
+### Known Fields
+
+Known fields are pre-defined field mappings stored in JSON files under `common/known-fields/`. These allow index patterns to be created before any data is indexed.
+
+**Example:** `common/known-fields/events.json`
+```json
+[
+  {
+    "name": "@timestamp",
+    "type": "date",
+    "searchable": true,
+    "aggregatable": true
+  },
+  {
+    "name": "wazuh.agent.id",
+    "type": "string",
+    "searchable": true,
+    "aggregatable": true
+  },
+  // ... more fields
+]
+```
+
+## Data Flow
+
+### Event Pipeline
+
+<Steps>
+  <Step title="Agent Collection">
+    Wazuh agents collect security events and system state data
+  </Step>
+  <Step title="Manager Processing">
+    Wazuh Manager processes, enriches, and categorizes events
+  </Step>
+  <Step title="Indexing">
+    Events are indexed into OpenSearch with appropriate index patterns
+  </Step>
+  <Step title="Index Pattern Matching">
+    Dashboard queries use index patterns to search relevant indices
+  </Step>
+  <Step title="Visualization">
+    Results are rendered in dashboards and visualizations
+  </Step>
+</Steps>
+
+### Index Naming Convention
+
+```
+wazuh-{category}-{version}-{subcategory}-{date}
+
+Examples:
+- wazuh-events-v5-security-2026.03.04
+- wazuh-states-vulnerabilities-2026.03.04
+- wazuh-monitoring-2026.03.04
+```
+
+**Components:**
+- `wazuh`: Namespace prefix
+- `{category}`: events, states, monitoring, statistics
+- `{version}`: v5 (for events)
+- `{subcategory}`: security, system-activity, vulnerabilities, etc.
+- `{date}`: YYYY.MM.DD for daily indices
+
+## Sample Data
+
+The plugin provides sample data generation for testing and demonstrations.
+
+### Sample Data Categories
+
+From `constants.ts:271-475`:
+
+```typescript
+export const WAZUH_SAMPLE_DATA_CATEGORIES_TYPE_DATA = {
+  [WAZUH_SAMPLE_AGENT_MONITORING]: [
+    {
+      indexPatternPrefix: WAZUH_SETTING_AGENTS_MONITORING_SAMPLE_PREFIX.indexPatternPrefix,
+      dataSet: WAZUH_SETTING_AGENTS_MONITORING_SAMPLE_PREFIX.dataSet,
+    },
+  ],
+  [WAZUH_SAMPLE_ALERTS_CATEGORY_SECURITY]: [
+    { syscheck: true },
+    { aws: true },
+    { azure: true, count: 1000 },
+    { office: true },
+    { gcp: true },
+    { authentication: true },
+    { ssh: true },
+    { apache: true, count: 2000 },
+    { web: true },
+    { windows: { service_control_manager: true }, count: 1000 },
+    { github: true },
+  ].map(item => ({
+    ...item,
+    indexPatternPrefix: `${WAZUH_SETTING_ALERTS_SAMPLE_PREFIX.indexPatternPrefix}-${WAZUH_SAMPLE_ALERTS_CATEGORY_SECURITY}`,
+    dataSet: WAZUH_SETTING_ALERTS_SAMPLE_PREFIX.dataSet,
+  })),
+  // ... more categories
+};
+```
+
+**Available Categories:**
+- Agent Monitoring
+- Security Alerts
+- Auditing & Policy Monitoring
+- Threat Detection
+- File Integrity Monitoring
+- Security Configuration Assessment
+- Inventory Agent
+- Server Statistics
+- Vulnerabilities
+
+### Sample Data Configuration
+
+<ParamField path="WAZUH_SAMPLE_ALERTS_DEFAULT_NUMBER_DOCUMENTS" type="number" default="1500">
+  Default number of sample documents to generate
+</ParamField>
+
+```typescript
+// From constants.ts:167-181
+export const WAZUH_SAMPLE_ALERTS_INDEX_SHARDS = 1;
+export const WAZUH_SAMPLE_ALERTS_INDEX_REPLICAS = 0;
+export const WAZUH_SAMPLE_ALERTS_DEFAULT_NUMBER_DOCUMENTS = 1500;
+```
+
+## Query Optimization
+
+### Time-Based Filtering
+
+For event index patterns, always apply time range filters:
+
+```typescript
+const timeFilter = {
+  range: {
+    '@timestamp': {
+      gte: 'now-24h',
+      lte: 'now',
+    },
+  },
+};
+```
+
+### Agent Filtering
+
+Filter by specific agent:
+
+```typescript
+const agentFilter = {
+  term: {
+    'wazuh.agent.id': '001',
+  },
+};
+```
+
+### Cluster Mode Filtering
+
+For vulnerabilities in cluster mode:
+
+```typescript
+// From constants.ts:34
+export const VULNERABILITY_IMPLICIT_CLUSTER_MODE_FILTER = 'wazuh.cluster.name';
+
+const clusterFilter = {
+  term: {
+    [VULNERABILITY_IMPLICIT_CLUSTER_MODE_FILTER]: 'wazuh-cluster',
+  },
+};
+```
+
+## Field Formats
+
+Specialized field formatting improves data presentation:
+
+### Byte Formatting
+
+```typescript
+mapFieldsFormat({
+  'file.size': 'bytes',
+  'host.memory.free': 'bytes',
+  'host.memory.total': 'bytes',
+  'host.memory.used': 'bytes',
+  'package.size': 'bytes',
+  'registry.size': 'bytes',
+  'host.network.egress.bytes': 'bytes',
+  'host.network.ingress.bytes': 'bytes',
+})
+```
+
+### Percentage Formatting
+
+```typescript
+mapFieldsFormat({
+  'host.memory.usage': 'percent',
+})
+```
+
+### Integer Formatting
+
+```typescript
+mapFieldsFormat({
+  'destination.port': 'integer',
+  'source.port': 'integer',
+  'process.pid': 'integer',
+  'process.parent.pid': 'integer',
+})
+```
+
+## Index Lifecycle Management
+
+<Note>
+  Index patterns use wildcard matching, allowing for index rotation and lifecycle policies without reconfiguration.
+</Note>
+
+**Example:**
+
+Index pattern `wazuh-events*` matches:
+- `wazuh-events-v5-security-2026.03.01`
+- `wazuh-events-v5-security-2026.03.02`
+- `wazuh-events-v5-security-2026.03.03`
+- `wazuh-events-v5-security-2026.03.04`
+
+This enables:
+- Daily index rotation
+- Automated retention policies
+- Hot-warm-cold architecture
+- Index deletion without breaking dashboards
+
+## Configuration
+
+### Default Index Pattern
+
+Set the default index pattern for initial searches:
+
+```typescript
+// From plugin.ts:677
+options: {
+  checkDefaultIndexPattern: true,
+}
+```
+
+The events index pattern (`wazuh-events*`) is typically set as default.
+
+### Time Field Configuration
+
+For time-series data:
+
+```typescript
+// From plugin.ts:266-270
+options: {
+  savedObjectOverwrite: defineTimeFieldNameIfExist('timestamp'),
+  hasTimeFieldName: true,
+}
+```
+
+### Time Filter Settings
+
+Default time range for dashboards:
+
+```typescript
+// From constants.ts:598-601
+export const WAZUH_PLUGIN_PLATFORM_SETTING_TIME_FILTER = {
+  from: 'now-24h',
+  to: 'now',
+};
+export const PLUGIN_PLATFORM_SETTING_NAME_TIME_FILTER = 'timepicker:timeDefaults';
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Specific Patterns" icon="bullseye">
+    Query the most specific index pattern for your use case (e.g., `wazuh-events-v5-security*` instead of `wazuh-events*`) for better performance
+  </Card>
+  <Card title="Apply Time Filters" icon="clock">
+    Always filter by time range on event indices to limit data scanned
+  </Card>
+  <Card title="Filter Early" icon="filter">
+    Apply agent, cluster, and category filters in the query for index-level filtering
+  </Card>
+  <Card title="Aggregate Wisely" icon="chart-simple">
+    Use appropriate aggregation intervals and bucket limits
+  </Card>
+</CardGroup>
+
+## Index Pattern Reference
+
+### Complete Index Pattern List
+
+<Accordion title="Events (12 patterns)">
+  - `wazuh-events*`
+  - `wazuh-events-v5-system-activity*`
+  - `wazuh-events-v5-security*`
+  - `wazuh-events-v5-access-management*`
+  - `wazuh-events-v5-applications*`
+  - `wazuh-events-v5-network-activity*`
+  - `wazuh-events-v5-other*`
+  - `wazuh-events-v5-cloud-services*`
+  - `wazuh-events-v5-cloud-services-aws*`
+  - `wazuh-events-v5-cloud-services-azure*`
+  - `wazuh-events-v5-cloud-services-gcp*`
+</Accordion>
+
+<Accordion title="States (20 patterns)">
+  - `wazuh-states-vulnerabilities*`
+  - `wazuh-states-fim*`
+  - `wazuh-states-fim-files*`
+  - `wazuh-states-fim-registry-keys*`
+  - `wazuh-states-fim-registry-values*`
+  - `wazuh-states-sca*`
+  - `wazuh-states-inventory*`
+  - `wazuh-states-inventory-system*`
+  - `wazuh-states-inventory-hardware*`
+  - `wazuh-states-inventory-networks*`
+  - `wazuh-states-inventory-packages*`
+  - `wazuh-states-inventory-ports*`
+  - `wazuh-states-inventory-processes*`
+  - `wazuh-states-inventory-protocols*`
+  - `wazuh-states-inventory-users*`
+  - `wazuh-states-inventory-groups*`
+  - `wazuh-states-inventory-services*`
+  - `wazuh-states-inventory-interfaces*`
+  - `wazuh-states-inventory-hotfixes*`
+  - `wazuh-states-inventory-browser-extensions*`
+</Accordion>
+
+<Accordion title="Operational (2 patterns)">
+  - `wazuh-monitoring*`
+  - `wazuh-statistics*`
+</Accordion>
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Architecture" href="./architecture" icon="sitemap">
+    System architecture and data flow
+  </Card>
+  <Card title="Security Modules" href="./security-modules" icon="shield">
+    Security modules that use these data sources
+  </Card>
+  <Card title="Plugin System" href="./plugins" icon="plug">
+    Plugin lifecycle and health checks
+  </Card>
+  <Card title="Query Guide" href="../guides/querying-data" icon="magnifying-glass">
+    Learn how to query and visualize data
+  </Card>
+</CardGroup>

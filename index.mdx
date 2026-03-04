@@ -1,97 +1,298 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Wazuh Dashboard Plugins Documentation
+description: OpenSearch Dashboards plugins for security monitoring, threat detection, compliance management, and endpoint visibility
+mode: custom
 ---
 
-## Setting up
+<div className="relative bg-gradient-to-br from-[#040404] via-[#0a0a0a] to-[#040404] dark:bg-gradient-to-br dark:from-[#0f1117] dark:via-[#1a1d27] dark:to-[#0f1117] py-20 overflow-hidden">
+  <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
+  
+  <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+    <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
+          Security monitoring for OpenSearch Dashboards
+        </h1>
+        <p className="text-xl text-gray-300 dark:text-gray-400 mb-8 max-w-2xl">
+          Comprehensive plugins for threat detection, compliance management, and endpoint visibility. Monitor security events, detect vulnerabilities, and maintain compliance across your infrastructure.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a 
+            href="/quickstart" 
+            className="inline-flex items-center px-6 py-3 rounded-lg font-semibold text-white bg-[#04abe4] hover:bg-[#0398c9] transition-colors"
+          >
+            Get started
+            <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a 
+            href="/api/overview" 
+            className="inline-flex items-center px-6 py-3 rounded-lg font-semibold text-white border border-white/30 bg-white/10 hover:bg-white/20 transition-colors"
+          >
+            API reference
+          </a>
+        </div>
+      </div>
+      
+      <div className="hidden lg:block lg:col-span-5 mt-12 lg:mt-0">
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#04abe4] to-[#62cae7] rounded-2xl blur-3xl opacity-20"></div>
+          <div className="relative bg-[#1a1d27] dark:bg-[#242838] rounded-2xl border border-[#27272a] dark:border-[#27272a] p-6 shadow-2xl">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-3 h-3 rounded-full bg-red-500"></div>
+              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <pre className="text-sm text-gray-300 dark:text-gray-400 overflow-x-auto">
+{`import { WazuhPlugin } from 'wazuh';
 
-Get your documentation site up and running in minutes.
+// Initialize security monitoring
+const wazuh = new WazuhPlugin({
+  securityModules: [
+    'threat-hunting',
+    'file-integrity',
+    'vulnerability-detection'
+  ],
+  compliance: ['pci-dss', 'gdpr']
+});
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+// Start monitoring
+await wazuh.start();`}
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-## Make it yours
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Quick start</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Get up and running with Wazuh Dashboard Plugins in minutes</p>
+  
+  <Steps>
+    <Step title="Install the plugins">
+      Install Wazuh Dashboard Plugins compatible with your OpenSearch Dashboards version. The plugins are distributed as part of the Wazuh platform or can be built from source.
+      
+      ```bash
+      # Download the plugin package
+      wget https://packages.wazuh.com/wazuhapp/wazuhapp-5.0.0-3.5.0.zip
+      
+      # Install the plugin
+      /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin install file:///path/to/wazuhapp-5.0.0-3.5.0.zip
+      ```
+      
+      <Note>Ensure your OpenSearch Dashboards version matches the plugin compatibility requirements. See the [compatibility](/compatibility) page for version mappings.</Note>
+    </Step>
+    
+    <Step title="Configure the Wazuh API connection">
+      Configure the connection to your Wazuh server API in the OpenSearch Dashboards settings. You can add multiple API hosts for high availability.
+      
+      ```yaml opensearch_dashboards.yml
+      wazuh.hosts:
+        - production:
+            url: https://wazuh-api.example.com
+            port: 55000
+            username: wazuh-admin
+            password: wazuh-password
+            run_as: false
+      ```
+      
+      <Tip>Enable `run_as` mode to allow users to authenticate with their own Wazuh credentials instead of using a shared API user.</Tip>
+    </Step>
+    
+    <Step title="Access the dashboard">
+      Restart OpenSearch Dashboards and navigate to the Wazuh application. The plugins will initialize the required index patterns and health checks automatically.
+      
+      ```bash
+      systemctl restart wazuh-dashboard
+      ```
+      
+      Open your browser and go to `https://your-dashboard-url/app/wazuh`. You'll see the main dashboard with agent overview, security events, and threat hunting capabilities.
+    </Step>
+    
+    <Step title="Deploy your first agent">
+      Deploy a Wazuh agent to start monitoring endpoints. Agents collect security data and send it to the Wazuh server for analysis.
+      
+      ```bash Linux
+      curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
+      echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" | tee -a /etc/apt/sources.list.d/wazuh.list
+      apt-get update
+      apt-get install wazuh-agent
+      ```
+      
+      Once the agent is registered and connected, you'll see it in the Agents section of the dashboard with real-time monitoring data.
+    </Step>
+  </Steps>
+</div>
 
-Design a docs site that looks great and empowers your users.
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Explore by topic</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Dive into specific areas of security monitoring and compliance</p>
+  
+  <CardGroup cols={3}>
+    <Card title="Threat hunting" icon="shield-halved" href="/modules/threat-hunting">
+      Browse security alerts, identify threats, and investigate incidents across your infrastructure
+    </Card>
+    <Card title="File integrity monitoring" icon="file-shield" href="/modules/file-integrity-monitoring">
+      Track changes to critical files, including permissions, content, ownership, and attributes
+    </Card>
+    <Card title="Vulnerability detection" icon="bug" href="/modules/vulnerability-detection">
+      Discover applications affected by known vulnerabilities and prioritize remediation
+    </Card>
+    <Card title="Compliance monitoring" icon="check-double" href="/compliance/overview">
+      Maintain compliance with PCI DSS, GDPR, HIPAA, NIST 800-53, and TSC frameworks
+    </Card>
+    <Card title="Cloud integrations" icon="cloud" href="/cloud/overview">
+      Monitor AWS, GCP, Azure, Office 365, and GitHub for security events and misconfigurations
+    </Card>
+    <Card title="Agent management" icon="server" href="/agents/overview">
+      Deploy, configure, and monitor Wazuh agents across your endpoint infrastructure
+    </Card>
+  </CardGroup>
+</div>
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Key features</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Everything you need for comprehensive security monitoring</p>
+  
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="bg-gray-50 dark:bg-[#1a1d27] rounded-xl border border-gray-200 dark:border-[#27272a] p-6">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-[#04abe4]/10 rounded-lg flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#04abe4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Real-time threat detection</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Monitor security events in real-time with advanced correlation rules and MITRE ATT&CK mapping</p>
+        </div>
+      </div>
+    </div>
+    
+    <div className="bg-gray-50 dark:bg-[#1a1d27] rounded-xl border border-gray-200 dark:border-[#27272a] p-6">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-[#04abe4]/10 rounded-lg flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#04abe4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Compliance automation</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Automated compliance reporting for regulatory frameworks with customizable dashboards</p>
+        </div>
+      </div>
+    </div>
+    
+    <div className="bg-gray-50 dark:bg-[#1a1d27] rounded-xl border border-gray-200 dark:border-[#27272a] p-6">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-[#04abe4]/10 rounded-lg flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#04abe4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Cloud-native monitoring</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Native integrations with AWS, GCP, Azure, and other cloud providers for comprehensive visibility</p>
+        </div>
+      </div>
+    </div>
+    
+    <div className="bg-gray-50 dark:bg-[#1a1d27] rounded-xl border border-gray-200 dark:border-[#27272a] p-6">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-[#04abe4]/10 rounded-lg flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#04abe4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Developer-friendly API</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Comprehensive plugin architecture with React components and RESTful API integration</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-## Create beautiful pages
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Resources</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Everything you need to get started and stay informed</p>
+  
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <a href="https://github.com/wazuh/wazuh-dashboard-plugins" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#04abe4] dark:hover:border-[#04abe4] transition-colors overflow-hidden no-underline">
+      <div className="h-40 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#1a1d27] dark:to-[#242838] flex items-center justify-center">
+        <svg className="w-16 h-16 text-gray-400 dark:text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+          <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
+        </svg>
+      </div>
+      <div className="p-6">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2">GitHub repository</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">View source code, report issues, and contribute to development</p>
+        <span className="text-sm text-[#04abe4] group-hover:text-[#0398c9] inline-flex items-center">
+          View on GitHub
+          <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+    
+    <a href="https://documentation.wazuh.com" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#04abe4] dark:hover:border-[#04abe4] transition-colors overflow-hidden no-underline">
+      <div className="h-40 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#1a1d27] dark:to-[#242838] flex items-center justify-center">
+        <svg className="w-16 h-16 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <div className="p-6">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2">Official documentation</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Complete Wazuh platform documentation including installation and configuration</p>
+        <span className="text-sm text-[#04abe4] group-hover:text-[#0398c9] inline-flex items-center">
+          Read the docs
+          <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+    
+    <a href="https://wazuh.com/community/join-us-on-slack/" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#04abe4] dark:hover:border-[#04abe4] transition-colors overflow-hidden no-underline">
+      <div className="h-40 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#1a1d27] dark:to-[#242838] flex items-center justify-center">
+        <svg className="w-16 h-16 text-gray-400 dark:text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/>
+        </svg>
+      </div>
+      <div className="p-6">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2">Community Slack</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Join the Wazuh community to ask questions and share knowledge</p>
+        <span className="text-sm text-[#04abe4] group-hover:text-[#0398c9] inline-flex items-center">
+          Join Slack
+          <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+  </div>
+</div>
 
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="bg-gradient-to-r from-[#040404] to-[#1a1d27] dark:from-[#0f1117] dark:to-[#242838] rounded-2xl border border-[#27272a] dark:border-[#27272a] p-8 md:p-12">
+    <div className="max-w-3xl">
+      <h2 className="text-3xl font-bold text-white mb-4">Ready to start monitoring?</h2>
+      <p className="text-lg text-gray-300 dark:text-gray-400 mb-6">
+        Get started with Wazuh Dashboard Plugins today and gain comprehensive visibility into your security posture. Follow our quickstart guide to deploy your first monitored environment.
+      </p>
+      <a 
+        href="/quickstart" 
+        className="inline-flex items-center px-6 py-3 rounded-lg font-semibold text-white bg-[#04abe4] hover:bg-[#0398c9] transition-colors"
+      >
+        Start the quickstart
+        <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>

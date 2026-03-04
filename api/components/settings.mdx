@@ -1,0 +1,631 @@
+---
+title: Settings Components API
+description: React components for application settings and configuration
+---
+
+The Settings components provide interfaces for configuring the Wazuh Dashboard application, managing API connections, and customizing application behavior.
+
+## Settings Main
+
+Main settings interface component.
+
+**Location:** `plugins/main/public/components/settings/settings.tsx:36`
+
+### Usage
+
+```typescript
+import React from 'react';
+import { Settings } from '../components/settings/settings';
+
+function App() {
+  return <Settings />;
+}
+```
+
+The Settings component provides access to:
+- API connection management
+- Plugin configuration
+- Sample data management
+- About/version information
+
+### Query Parameters
+
+<ParamField query="tab" type="string">
+  Active settings tab
+  
+  **Possible values:**
+  - `"api"` - API configuration
+  - `"configuration"` - Plugin settings
+  - `"sample-data"` - Sample data
+  - `"about"` - About information
+</ParamField>
+
+## API Configuration
+
+### ApiTable
+
+Manages Wazuh API host configurations.
+
+**Location:** `plugins/main/public/components/settings/api/api-table.tsx`
+
+#### Props
+
+No props required - component manages its own state.
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { ApiTable } from '../components/settings/api/api-table';
+
+function ApiSettings() {
+  return (
+    <div>
+      <h2>API Configuration</h2>
+      <ApiTable />
+    </div>
+  );
+}
+```
+
+#### Features
+
+- Add new API hosts
+- Edit existing configurations
+- Test API connections
+- Set default API host
+- Remove API hosts
+
+### AddApiForm
+
+Form for adding a new API host.
+
+**Props:**
+
+<ParamField path="onSuccess" type="() => void" required>
+  Callback when API is successfully added
+</ParamField>
+
+<ParamField path="onCancel" type="() => void" required>
+  Callback when form is cancelled
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React, { useState } from 'react';
+import { AddApiForm } from '../components/settings/api/add-api-form';
+import { EuiModal, EuiModalHeader } from '@elastic/eui';
+
+function AddApiModal({ onClose, onSuccess }) {
+  return (
+    <EuiModal onClose={onClose}>
+      <EuiModalHeader>
+        <h2>Add API Connection</h2>
+      </EuiModalHeader>
+      <AddApiForm
+        onSuccess={() => {
+          onSuccess();
+          onClose();
+        }}
+        onCancel={onClose}
+      />
+    </EuiModal>
+  );
+}
+```
+
+#### Form Fields
+
+<ParamField path="identifier" type="string" required>
+  Unique identifier for the API host
+</ParamField>
+
+<ParamField path="url" type="string" required>
+  Wazuh API URL (e.g., "https://localhost")
+</ParamField>
+
+<ParamField path="port" type="number" required>
+  API port number (default: 55000)
+</ParamField>
+
+<ParamField path="username" type="string" required>
+  API username
+</ParamField>
+
+<ParamField path="password" type="string" required>
+  API password
+</ParamField>
+
+<ParamField path="run_as" type="boolean" default={false}>
+  Enable run_as for this connection
+</ParamField>
+
+### EditApiForm
+
+Form for editing an existing API host.
+
+**Props:**
+
+<ParamField path="apiId" type="string" required>
+  ID of the API host to edit
+</ParamField>
+
+<ParamField path="onSuccess" type="() => void" required>
+  Callback when API is successfully updated
+</ParamField>
+
+<ParamField path="onCancel" type="() => void" required>
+  Callback when editing is cancelled
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React from 'react';
+import { EditApiForm } from '../components/settings/api/edit-api-form';
+
+function EditApi({ apiId, onClose, onSuccess }) {
+  return (
+    <EditApiForm
+      apiId={apiId}
+      onSuccess={() => {
+        onSuccess();
+        onClose();
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+```
+
+## Plugin Configuration
+
+### WzConfigurationSettings
+
+Manages plugin-level configuration settings.
+
+**Location:** `plugins/main/public/components/settings/configuration/index.tsx`
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { WzConfigurationSettings } from '../components/settings/configuration';
+
+function PluginConfiguration() {
+  return <WzConfigurationSettings />;
+}
+```
+
+#### Configurable Settings
+
+The component provides UI for all plugin settings:
+
+<ParamField path="pattern" type="string">
+  Index pattern for Wazuh alerts
+</ParamField>
+
+<ParamField path="timeout" type="number">
+  Request timeout in milliseconds
+</ParamField>
+
+<ParamField path="ip.selector" type="boolean">
+  Enable IP selector in UI
+</ParamField>
+
+<ParamField path="ip.ignore" type="string[]">
+  IP addresses to exclude
+</ParamField>
+
+<ParamField path="logs.level" type="string">
+  Logging level (info, debug, error, warning)
+</ParamField>
+
+<ParamField path="hideManagerAlerts" type="boolean">
+  Hide manager alerts in visualizations
+</ParamField>
+
+<ParamField path="enrollment.dns" type="string">
+  DNS for agent enrollment
+</ParamField>
+
+<ParamField path="enrollment.password" type="string">
+  Password for agent enrollment
+</ParamField>
+
+<ParamField path="cron.prefix" type="string">
+  Cron job prefix
+</ParamField>
+
+<ParamField path="cron.statistics.interval" type="string">
+  Statistics collection interval
+</ParamField>
+
+### SettingForm
+
+Generic form component for individual settings.
+
+**Props:**
+
+<ParamField path="setting" type="Setting" required>
+  Setting configuration object
+  
+  <Expandable title="properties">
+    <ParamField path="key" type="string">
+      Setting key
+    </ParamField>
+    
+    <ParamField path="title" type="string">
+      Display title
+    </ParamField>
+    
+    <ParamField path="description" type="string">
+      Setting description
+    </ParamField>
+    
+    <ParamField path="type" type="string">
+      Input type (text, number, boolean, array, etc.)
+    </ParamField>
+    
+    <ParamField path="defaultValue" type="any">
+      Default value
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="value" type="any" required>
+  Current setting value
+</ParamField>
+
+<ParamField path="onChange" type="(value: any) => void" required>
+  Callback when value changes
+</ParamField>
+
+**Usage:**
+
+```typescript
+import React, { useState } from 'react';
+import { SettingForm } from '../components/settings/configuration/setting-form';
+
+function CustomSetting() {
+  const [value, setValue] = useState(20000);
+  
+  const setting = {
+    key: 'timeout',
+    title: 'Request Timeout',
+    description: 'Maximum time in milliseconds for API requests',
+    type: 'number',
+    defaultValue: 20000,
+  };
+  
+  return (
+    <SettingForm
+      setting={setting}
+      value={value}
+      onChange={setValue}
+    />
+  );
+}
+```
+
+## Sample Data
+
+### WzSampleDataWrapper
+
+Manages sample data installation and removal.
+
+**Location:** `plugins/main/public/components/add-modules-data/WzSampleDataWrapper.tsx`
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { WzSampleDataWrapper } from '../components/add-modules-data/WzSampleDataWrapper';
+
+function SampleData() {
+  return <WzSampleDataWrapper />;
+}
+```
+
+#### Features
+
+- Install sample data for different modules
+- Remove installed sample data
+- View sample data status
+- Preview sample dashboards
+
+## About Information
+
+### SettingsAbout
+
+Displays version and platform information.
+
+**Location:** `plugins/main/public/components/settings/about/index.tsx`
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { SettingsAbout } from '../components/settings/about';
+
+function AboutPage() {
+  return <SettingsAbout />;
+}
+```
+
+#### Displayed Information
+
+- Wazuh app version
+- Wazuh API version
+- OpenSearch Dashboards version
+- Installation path
+- Platform information
+
+## Complete Example
+
+Full settings interface implementation:
+
+```typescript
+import React, { useState } from 'react';
+import {
+  EuiPage,
+  EuiPageBody,
+  EuiPageContent,
+  EuiPageHeader,
+  EuiTabbedContent,
+  EuiSpacer,
+} from '@elastic/eui';
+import { ApiTable } from '../components/settings/api/api-table';
+import { WzConfigurationSettings } from '../components/settings/configuration';
+import { WzSampleDataWrapper } from '../components/add-modules-data/WzSampleDataWrapper';
+import { SettingsAbout } from '../components/settings/about';
+
+function SettingsInterface() {
+  const [selectedTab, setSelectedTab] = useState('api');
+  
+  const tabs = [
+    {
+      id: 'api',
+      name: 'API Configuration',
+      content: (
+        <>
+          <EuiSpacer />
+          <ApiTable />
+        </>
+      ),
+    },
+    {
+      id: 'configuration',
+      name: 'Configuration',
+      content: (
+        <>
+          <EuiSpacer />
+          <WzConfigurationSettings />
+        </>
+      ),
+    },
+    {
+      id: 'sample-data',
+      name: 'Sample Data',
+      content: (
+        <>
+          <EuiSpacer />
+          <WzSampleDataWrapper />
+        </>
+      ),
+    },
+    {
+      id: 'about',
+      name: 'About',
+      content: (
+        <>
+          <EuiSpacer />
+          <SettingsAbout />
+        </>
+      ),
+    },
+  ];
+  
+  return (
+    <EuiPage>
+      <EuiPageBody>
+        <EuiPageHeader pageTitle="Settings" />
+        <EuiPageContent>
+          <EuiTabbedContent
+            tabs={tabs}
+            selectedTab={tabs.find(t => t.id === selectedTab)}
+            onTabClick={(tab) => setSelectedTab(tab.id)}
+          />
+        </EuiPageContent>
+      </EuiPageBody>
+    </EuiPage>
+  );
+}
+
+export default SettingsInterface;
+```
+
+## API Connection Management
+
+### Testing Connections
+
+Test an API connection before saving:
+
+```typescript
+import { WzRequest } from '../react-services';
+
+const testConnection = async (apiConfig) => {
+  try {
+    const response = await WzRequest.apiReq(
+      'POST',
+      '/api/check-api',
+      apiConfig
+    );
+    
+    if (response.data.statusCode === 200) {
+      console.log('Connection successful');
+      return true;
+    }
+  } catch (error) {
+    console.error('Connection failed:', error);
+    return false;
+  }
+};
+```
+
+### Saving API Configuration
+
+Save a new API host:
+
+```typescript
+const saveApiHost = async (config) => {
+  try {
+    const response = await WzRequest.apiReq(
+      'POST',
+      '/hosts/apis',
+      { body: config }
+    );
+    
+    console.log('API host saved');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to save:', error);
+    throw error;
+  }
+};
+```
+
+## Configuration Validation
+
+### Validating Settings
+
+Validate settings before saving:
+
+```typescript
+import { SettingsValidator } from 'plugins/wazuh-core/public';
+
+const validateSettings = (settings) => {
+  const validator = new SettingsValidator();
+  
+  const errors = [];
+  
+  // Validate timeout
+  if (settings.timeout < 1000 || settings.timeout > 60000) {
+    errors.push('Timeout must be between 1000 and 60000 ms');
+  }
+  
+  // Validate pattern
+  if (!settings.pattern || settings.pattern.trim() === '') {
+    errors.push('Index pattern is required');
+  }
+  
+  return errors;
+};
+```
+
+### Saving Settings
+
+Save plugin configuration:
+
+```typescript
+import { getWazuhCorePlugin } from './plugin-services';
+
+const saveSettings = async (settings) => {
+  const errors = validateSettings(settings);
+  
+  if (errors.length > 0) {
+    console.error('Validation errors:', errors);
+    return;
+  }
+  
+  const wazuhCore = getWazuhCorePlugin();
+  
+  try {
+    for (const [key, value] of Object.entries(settings)) {
+      await wazuhCore.configuration.set(key, value);
+    }
+    console.log('Settings saved successfully');
+  } catch (error) {
+    console.error('Failed to save settings:', error);
+  }
+};
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Test Before Saving">
+    Always test API connections before saving:
+    
+    ```typescript
+    const handleSave = async (apiConfig) => {
+      const isValid = await testConnection(apiConfig);
+      if (!isValid) {
+        alert('Connection test failed');
+        return;
+      }
+      await saveApiHost(apiConfig);
+    };
+    ```
+  </Accordion>
+  
+  <Accordion title="Validate User Input">
+    Validate all configuration input:
+    
+    ```typescript
+    const handleChange = (value) => {
+      const errors = validateSettings({ timeout: value });
+      if (errors.length > 0) {
+        setErrors(errors);
+        return;
+      }
+      setValue(value);
+    };
+    ```
+  </Accordion>
+  
+  <Accordion title="Provide Feedback">
+    Show clear feedback for save operations:
+    
+    ```typescript
+    const handleSave = async (settings) => {
+      try {
+        await saveSettings(settings);
+        showSuccessToast('Settings saved successfully');
+      } catch (error) {
+        showErrorToast('Failed to save settings');
+      }
+    };
+    ```
+  </Accordion>
+  
+  <Accordion title="Handle Credentials Securely">
+    Never log or expose API credentials:
+    
+    ```typescript
+    // Good
+    console.log('Saving API config for:', config.identifier);
+    
+    // Bad - Don't do this!
+    console.log('API config:', config);
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Configuration Guide" icon="sliders" href="/customize/settings/plugin-settings">
+    Plugin configuration guide
+  </Card>
+  <Card title="API Setup" icon="plug" href="/customize/settings/api-configuration">
+    API connection setup
+  </Card>
+  <Card title="Wazuh Core API" icon="gear" href="/api/wazuh-core">
+    Core configuration services
+  </Card>
+  <Card title="Security" icon="shield" href="/api/components/security">
+    Security components
+  </Card>
+</CardGroup>

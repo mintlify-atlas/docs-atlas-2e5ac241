@@ -1,0 +1,628 @@
+---
+title: Agents Components API
+description: React components for agent management and display
+---
+
+The Agents components provide reusable UI elements for displaying agent information, status, and synchronization states.
+
+## AgentStatus
+
+Displays the current status of a Wazuh agent with visual indicators.
+
+**Location:** `plugins/main/public/components/agents/agent-status.tsx:21`
+
+### Props
+
+<ParamField path="status" type="TAgentStatus" required>
+  Agent status value
+  
+  **Possible values:**
+  - `"active"` - Agent is connected and reporting
+  - `"disconnected"` - Agent is not connected
+  - `"never_connected"` - Agent has never connected
+  - `"pending"` - Agent is pending registration
+</ParamField>
+
+<ParamField path="agent" type="Agent">
+  Complete agent object for detailed status information
+  
+  <Expandable title="properties">
+    <ParamField path="id" type="string">
+      Agent ID
+    </ParamField>
+    
+    <ParamField path="name" type="string">
+      Agent name
+    </ParamField>
+    
+    <ParamField path="status" type="string">
+      Status string
+    </ParamField>
+    
+    <ParamField path="status_code" type="number">
+      Numeric status code for detailed information
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="children" type="string">
+  Custom label to display instead of default status text
+</ParamField>
+
+<ParamField path="style" type="React.CSSProperties">
+  Custom styles to apply to the component
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { AgentStatus } from '../components/agents/agent-status';
+
+function AgentList({ agents }) {
+  return (
+    <div>
+      {agents.map(agent => (
+        <div key={agent.id}>
+          <span>{agent.name}</span>
+          <AgentStatus 
+            status={agent.status} 
+            agent={agent}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Custom Label
+
+```typescript
+<AgentStatus 
+  status="active" 
+  agent={agent}
+>
+  Online
+</AgentStatus>
+```
+
+### With Custom Styles
+
+```typescript
+<AgentStatus 
+  status="disconnected" 
+  agent={agent}
+  style={{ fontSize: '14px', fontWeight: 'bold' }}
+/>
+```
+
+### Status Codes
+
+The component displays detailed status information when an agent object is provided:
+
+<ResponseField name="0" type="status">
+  **Active** - Agent is connected and sending events
+</ResponseField>
+
+<ResponseField name="1" type="status">
+  **Disconnected** - Agent lost connection to manager
+</ResponseField>
+
+<ResponseField name="2" type="status">
+  **Never connected** - Agent registered but never established connection
+</ResponseField>
+
+<ResponseField name="3" type="status">
+  **Pending** - Agent is awaiting approval
+</ResponseField>
+
+## AgentSynced
+
+Displays the synchronization status of an agent.
+
+**Location:** `plugins/main/public/components/agents/agent-synced.tsx`
+
+### Props
+
+<ParamField path="agent" type="Agent" required>
+  Agent object containing synchronization information
+  
+  <Expandable title="properties">
+    <ParamField path="group_config_status" type="string">
+      Configuration sync status: "synced" | "not synced"
+    </ParamField>
+    
+    <ParamField path="lastKeepAlive" type="string">
+      Timestamp of last keep-alive
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="showTitle" type="boolean" default={true}>
+  Whether to show the "Synchronized" label
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { AgentSynced } from '../components/agents/agent-synced';
+
+function AgentDetails({ agent }) {
+  return (
+    <div>
+      <h3>{agent.name}</h3>
+      <AgentSynced agent={agent} />
+    </div>
+  );
+}
+```
+
+### Without Title
+
+```typescript
+<AgentSynced agent={agent} showTitle={false} />
+```
+
+## ColumnWithStatusIcon
+
+Generic component for displaying text with a colored status icon.
+
+**Location:** `plugins/main/public/components/agents/column-with-status-icon.tsx`
+
+### Props
+
+<ParamField path="text" type="string" required>
+  Text to display
+</ParamField>
+
+<ParamField path="color" type="string" required>
+  Color of the status indicator
+  
+  **Possible values:**
+  - `"success"` - Green indicator
+  - `"danger"` - Red indicator
+  - `"warning"` - Orange indicator
+  - `"subdued"` - Gray indicator
+  - Any valid EUI color
+</ParamField>
+
+<ParamField path="tooltip" type="string">
+  Tooltip text to show on hover
+</ParamField>
+
+### Usage
+
+```typescript
+import React from 'react';
+import { ColumnWithStatusIcon } from '../components/agents/column-with-status-icon';
+
+function CustomStatus({ status }) {
+  const color = status === 'healthy' ? 'success' : 'danger';
+  
+  return (
+    <ColumnWithStatusIcon
+      text={status}
+      color={color}
+      tooltip={`System is ${status}`}
+    />
+  );
+}
+```
+
+### In a Table
+
+```typescript
+const columns = [
+  {
+    field: 'name',
+    name: 'Name',
+  },
+  {
+    field: 'status',
+    name: 'Status',
+    render: (status: string) => (
+      <ColumnWithStatusIcon
+        text={status}
+        color={getStatusColor(status)}
+      />
+    ),
+  },
+];
+```
+
+## Agent Stats Components
+
+Components for displaying agent statistics and summaries.
+
+### AgentsSummary
+
+Displays summary statistics for all agents.
+
+**Location:** `plugins/main/public/components/agents/stats/agents-summary.tsx`
+
+#### Props
+
+<ParamField path="agentData" type="object" required>
+  Agent summary data
+  
+  <Expandable title="properties">
+    <ParamField path="active" type="number">
+      Count of active agents
+    </ParamField>
+    
+    <ParamField path="disconnected" type="number">
+      Count of disconnected agents
+    </ParamField>
+    
+    <ParamField path="never_connected" type="number">
+      Count of agents that never connected
+    </ParamField>
+    
+    <ParamField path="pending" type="number">
+      Count of pending agents
+    </ParamField>
+    
+    <ParamField path="total" type="number">
+      Total agent count
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Usage
+
+```typescript
+import React, { useEffect, useState } from 'react';
+import { WzRequest } from '../../react-services';
+
+function DashboardStats() {
+  const [agentData, setAgentData] = useState(null);
+  
+  useEffect(() => {
+    const fetchStats = async () => {
+      const { data } = await WzRequest.apiReq(
+        'GET',
+        '/agents/summary/status',
+        {}
+      );
+      setAgentData(data.data.connection);
+    };
+    fetchStats();
+  }, []);
+  
+  if (!agentData) return <div>Loading...</div>;
+  
+  return <AgentsSummary agentData={agentData} />;
+}
+```
+
+## Agent Prompts
+
+Dialog components for agent management actions.
+
+### UpgradeAgentPrompt
+
+Prompt for upgrading agents to a new version.
+
+**Location:** `plugins/main/public/components/agents/prompts/upgrade-agent-prompt.tsx`
+
+#### Props
+
+<ParamField path="agents" type="Agent[]" required>
+  Array of agents to upgrade
+</ParamField>
+
+<ParamField path="onClose" type="() => void" required>
+  Callback when the prompt is closed
+</ParamField>
+
+<ParamField path="onSuccess" type="() => void">
+  Callback when upgrade succeeds
+</ParamField>
+
+#### Usage
+
+```typescript
+import React, { useState } from 'react';
+import { UpgradeAgentPrompt } from '../components/agents/prompts/upgrade-agent-prompt';
+import { EuiButton } from '@elastic/eui';
+
+function AgentActions({ selectedAgents }) {
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  
+  return (
+    <>
+      <EuiButton onClick={() => setShowUpgrade(true)}>
+        Upgrade Agents
+      </EuiButton>
+      
+      {showUpgrade && (
+        <UpgradeAgentPrompt
+          agents={selectedAgents}
+          onClose={() => setShowUpgrade(false)}
+          onSuccess={() => {
+            setShowUpgrade(false);
+            // Refresh agent list
+          }}
+        />
+      )}
+    </>
+  );
+}
+```
+
+## Syscollector Components
+
+Components for displaying system inventory data from agents.
+
+### SyscollectorInventory
+
+Displays hardware, packages, and system information for an agent.
+
+**Location:** `plugins/main/public/components/agents/syscollector/`
+
+#### Props
+
+<ParamField path="agent" type="Agent" required>
+  Agent to display inventory for
+</ParamField>
+
+<ParamField path="section" type="string">
+  Specific inventory section to display:
+  - `"hardware"` - Hardware information
+  - `"packages"` - Installed packages
+  - `"processes"` - Running processes
+  - `"ports"` - Open ports
+  - `"network"` - Network interfaces
+</ParamField>
+
+#### Usage
+
+```typescript
+import React from 'react';
+import { SyscollectorInventory } from '../components/agents/syscollector';
+
+function AgentInventory({ agent }) {
+  return (
+    <div>
+      <h2>Agent Inventory</h2>
+      <SyscollectorInventory 
+        agent={agent} 
+        section="hardware"
+      />
+    </div>
+  );
+}
+```
+
+## Type Definitions
+
+### TAgentStatus
+
+Agent status type definition.
+
+```typescript
+export type TAgentStatus = 
+  | 'active'
+  | 'disconnected'
+  | 'never_connected'
+  | 'pending';
+```
+
+### Agent
+
+Agent object interface.
+
+```typescript
+export interface Agent {
+  id: string;
+  name: string;
+  ip?: string;
+  status: TAgentStatus;
+  status_code?: number;
+  group?: string[];
+  group_config_status?: 'synced' | 'not synced';
+  os?: {
+    name?: string;
+    platform?: string;
+    version?: string;
+  };
+  version?: string;
+  dateAdd?: string;
+  lastKeepAlive?: string;
+  manager?: string;
+  node_name?: string;
+}
+```
+
+## Utilities
+
+### Agent Status Helpers
+
+**Location:** `plugins/main/common/services/wz_agent_status.ts`
+
+#### agentStatusLabelByAgentStatus()
+
+Get human-readable label for agent status.
+
+```typescript
+import { agentStatusLabelByAgentStatus } from '../../../common/services/wz_agent_status';
+
+const label = agentStatusLabelByAgentStatus('active');
+// => "Active"
+```
+
+#### agentStatusColorByAgentStatus()
+
+Get color code for agent status.
+
+```typescript
+import { agentStatusColorByAgentStatus } from '../../../common/services/wz_agent_status';
+
+const color = agentStatusColorByAgentStatus('active');
+// => "success"
+```
+
+## Complete Example
+
+Full example of an agent management interface:
+
+```typescript
+import React, { useEffect, useState } from 'react';
+import {
+  EuiPanel,
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiBasicTable,
+  EuiButton,
+} from '@elastic/eui';
+import { AgentStatus } from '../components/agents/agent-status';
+import { AgentSynced } from '../components/agents/agent-synced';
+import { AgentsSummary } from '../components/agents/stats/agents-summary';
+import { WzRequest } from '../react-services';
+
+function AgentManagement() {
+  const [agents, setAgents] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch agents
+        const agentsResponse = await WzRequest.apiReq(
+          'GET',
+          '/agents',
+          { params: { limit: 500 } }
+        );
+        setAgents(agentsResponse.data.data.affected_items);
+        
+        // Fetch summary
+        const summaryResponse = await WzRequest.apiReq(
+          'GET',
+          '/agents/summary/status',
+          {}
+        );
+        setSummary(summaryResponse.data.data.connection);
+      } catch (error) {
+        console.error('Failed to fetch agents:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, []);
+  
+  const columns = [
+    {
+      field: 'id',
+      name: 'ID',
+      width: '75px',
+    },
+    {
+      field: 'name',
+      name: 'Name',
+    },
+    {
+      field: 'ip',
+      name: 'IP Address',
+    },
+    {
+      field: 'status',
+      name: 'Status',
+      render: (status, agent) => (
+        <AgentStatus status={status} agent={agent} />
+      ),
+    },
+    {
+      field: 'group_config_status',
+      name: 'Sync',
+      render: (_, agent) => (
+        <AgentSynced agent={agent} showTitle={false} />
+      ),
+    },
+    {
+      field: 'version',
+      name: 'Version',
+    },
+  ];
+  
+  return (
+    <div>
+      {summary && (
+        <EuiPanel>
+          <AgentsSummary agentData={summary} />
+        </EuiPanel>
+      )}
+      
+      <EuiPanel>
+        <EuiBasicTable
+          items={agents}
+          columns={columns}
+          loading={loading}
+        />
+      </EuiPanel>
+    </div>
+  );
+}
+
+export default AgentManagement;
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Always Provide Agent Objects">
+    When possible, pass the complete agent object to components for richer status information:
+    
+    ```typescript
+    // Good
+    <AgentStatus status={agent.status} agent={agent} />
+    
+    // Less informative
+    <AgentStatus status={agent.status} />
+    ```
+  </Accordion>
+  
+  <Accordion title="Handle Loading States">
+    Show loading indicators while fetching agent data:
+    
+    ```typescript
+    {loading ? (
+      <EuiLoadingSpinner size="xl" />
+    ) : (
+      <AgentsSummary agentData={summary} />
+    )}
+    ```
+  </Accordion>
+  
+  <Accordion title="Refresh Data Periodically">
+    Agent status changes frequently. Implement auto-refresh:
+    
+    ```typescript
+    useEffect(() => {
+      const interval = setInterval(fetchAgents, 30000);
+      return () => clearInterval(interval);
+    }, []);
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Overview Components" icon="chart-line" href="/api/components/overview">
+    Dashboard and statistics components
+  </Card>
+  <Card title="Main Plugin API" icon="cube" href="/api/main-plugin">
+    Core plugin functionality
+  </Card>
+  <Card title="Agent Management" icon="users" href="/customize/features/agents">
+    Agent management guide
+  </Card>
+  <Card title="API Console" icon="terminal" href="/api/console">
+    Test agent API endpoints
+  </Card>
+</CardGroup>
